@@ -1,0 +1,38 @@
+# Entornos virtuales de Python
+venv/
+.venv/
+env/
+ENV/
+
+# Caché y compilados de Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Variables de entorno y credenciales locales
+.env
+.env.*
+!.env.example
+
+# Archivos de instancia de Flask y bases de datos SQLite locales
+instance/
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Archivos subidos localmente (descomentá la línea siguiente si no querés subir fotos/videos de prueba)
+# static/uploads/*
+!static/uploads/.gitkeep
+
+# Editores y Sistema Operativo (VS Code / Windows)
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+*.log

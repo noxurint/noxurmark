@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="{{ region.lang if region is defined and region.lang else 'es' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificar Código de Turno | NoxurMark</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body {
+            min-height: 100vh;
+            background: #090714;
+            color: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .box {
+            width: 100%;
+            max-width: 440px;
+            background: #131026;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 24px 50px rgba(0,0,0,0.55);
+        }
+        .top-bar-verif {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 12px;
+        }
+        .country-select {
+            padding: 6px 9px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: #1b1736;
+            color: #f8fafc;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            outline: none;
+        }
+        h1 { font-size: 1.35rem; margin-bottom: 8px; }
+        p { font-size: 0.9rem; color: #cbd5e1; margin-bottom: 18px; line-height: 1.45; }
+        label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 6px; color: #e2e8f0; }
+        input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.18);
+            background: rgba(255,255,255,0.06);
+            color: #fff;
+            font-size: 1.1rem;
+            letter-spacing: 3px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        .btn-ok {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #8b5cf6, #2563eb);
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.96rem;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+        .btn-cancel {
+            display: block;
+            text-align: center;
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 0.86rem;
+            padding: 6px;
+        }
+        .err {
+            background: rgba(220,38,38,0.2);
+            border: 1px solid #f87171;
+            color: #fca5a5;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-bottom: 14px;
+        }
+        .demo-tip {
+            background: rgba(34,211,238,0.12);
+            border: 1px solid rgba(34,211,238,0.35);
+            color: #67e8f9;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            margin-bottom: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="box">
+        {% if paises_disponibles is defined and region is defined %}
+        <div class="top-bar-verif">
+            <select class="country-select" aria-label="País" onchange="if(this.value) window.location.href='/cambiar-pais/' + this.value;">
+                {% for cod, info in paises_disponibles.items() %}
+                    <option value="{{ cod }}" {% if region.codigo == cod %}selected{% endif %}>
+                        {{ info.bandera }} {{ info.pais_nombre }} ({{ info.doc_corto }})
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        {% endif %}
+
+        <h1><i class="fa-solid fa-shield-halved" style="color:#22d3ee;"></i> Verificación de Turno</h1>
+        <p>
+            Comercio: <strong>{{ comercio.nombrecomercial if comercio else cuit }}</strong><br>
+            Enviamos un código de 6 dígitos al correo <strong>{{ correo }}</strong>.
+        </p>
+
+        {% if error %}
+            <div class="err"><i class="fa-solid fa-triangle-exclamation"></i> {{ error }}</div>
+        {% endif %}
+
+        {% if codigo_prueba %}
+            <div class="demo-tip">Modo prueba local (sin SMTP): código <strong>{{ codigo_prueba }}</strong></div>
+        {% endif %}
+
+        <form action="{{ url_for('validar_codigo_post') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="cuit" value="{{ cuit }}">
+            <input type="hidden" name="dni" value="{{ dni }}">
+            <input type="hidden" name="correo" value="{{ correo }}">
+
+            <label for="codigo">Ingresá el código recibido</label>
+            <input type="text" id="codigo" name="codigo" maxlength="6" placeholder="000000" required autofocus>
+
+            <button type="submit" class="btn-ok">
+                <i class="fa-solid fa-key"></i> Validar y Continuar a Turnos
+            </button>
+        </form>
+
+        <a href="{{ url_for('index') }}" class="btn-cancel">← {{ t('ver_mapa') if t is defined else 'Volver al mapa' }}</a>
+    </div>
+</body>
+</html>

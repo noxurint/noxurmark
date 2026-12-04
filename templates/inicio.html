@@ -1,0 +1,2126 @@
+<!DOCTYPE html>
+<html lang="{{ region.lang if region is defined and region.lang else 'es' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>NoxurMark | {{ t('hero_titulo') if t is defined else 'Descubrí Comercios, Clínicas y Servicios' }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #4f46e5;
+            --accent-hover: #4338ca;
+            --neon-cyan: #0891b2;
+            --neon-glow: #22d3ee;
+            --gold: #f59e0b;
+            --blue: #2563eb;
+            --text: #0f172a;
+            --muted: #64748b;
+            --bg-light: #f8fafc;
+            --futuro-claro: #edf2fb;
+            --futuro-panel: rgba(255, 255, 255, 0.78);
+            --futuro-borde: rgba(79, 70, 229, 0.26);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        html, body {
+            background-color: var(--bg-light);
+            color: var(--text);
+            line-height: 1.5;
+            overflow-x: hidden;
+            max-width: 100%;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 12px 0;
+            position: sticky;
+            top: 0;
+            z-index: 300;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 18px;
+        }
+
+        .nav-content {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-badge {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            background: var(--accent);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .nav-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-link {
+            color: #334155;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .nav-link:hover {
+            color: var(--accent);
+        }
+
+        .country-select {
+            padding: 6px 9px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: var(--primary);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .country-select:focus {
+            border-color: var(--accent);
+        }
+
+        .user-pill-nav {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e3a8a;
+            padding: 6px 11px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            max-width: 100%;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #ffffff;
+            text-decoration: none;
+            padding: 9px 15px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            white-space: nowrap;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        /* Banner Hero con carrusel de imágenes o video de fondo y buscador */
+        .hero-banner {
+            position: relative;
+            overflow: hidden;
+            background-color: #0f172a;
+            color: #ffffff;
+            padding: 68px 18px 78px;
+            text-align: center;
+        }
+
+        .hero-banner .container {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-bg-media {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            border: none;
+            pointer-events: none;
+            z-index: 0;
+            image-rendering: auto;
+        }
+
+        .hero-slide-img {
+            opacity: 0;
+            transition: opacity 0.9s ease-in-out;
+        }
+
+        .hero-slide-img.activa {
+            opacity: 1;
+        }
+
+        .hero-bg-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.62), rgba(30, 27, 75, 0.58));
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .hero-banner h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            max-width: 780px;
+            margin: 0 auto 12px;
+            line-height: 1.18;
+            text-shadow: 0 2px 14px rgba(2, 6, 23, 0.65);
+        }
+
+        .hero-banner p {
+            color: #f1f5f9;
+            font-size: 1.02rem;
+            max-width: 640px;
+            margin: 0 auto 28px;
+            text-shadow: 0 2px 10px rgba(2, 6, 23, 0.65);
+        }
+
+        .search-card {
+            max-width: 780px;
+            margin: 0 auto 30px;
+            background: #ffffff;
+            padding: 8px;
+            border-radius: 12px;
+            display: flex;
+            gap: 8px;
+            box-shadow: 0 20px 45px rgba(2, 6, 23, 0.4);
+        }
+
+        .search-card input,
+        .search-card select {
+            border: none;
+            padding: 12px 14px;
+            font-size: 0.95rem;
+            color: var(--primary);
+            background: transparent;
+            outline: none;
+            min-width: 0;
+        }
+
+        .search-card input {
+            flex: 1.6;
+        }
+
+        .search-card select {
+            flex: 1;
+            border-left: 1px solid #e2e8f0;
+        }
+
+        .search-card button {
+            background: var(--accent);
+            color: #ffffff;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .stats-row {
+            max-width: 720px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .stat-box {
+            background: rgba(15, 23, 42, 0.68);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 10px;
+            padding: 14px 10px;
+            min-width: 0;
+        }
+
+        .stat-box strong {
+            display: block;
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .stat-box span {
+            font-size: 0.8rem;
+            color: #e2e8f0;
+            display: block;
+        }
+
+        /* Sección Campaña de Temporada */
+        .season-section {
+            padding: 32px 0 12px;
+        }
+
+        .season-banner-wrap {
+            background: linear-gradient(135deg, #1e1b4b 0%, #31102f 55%, #0f172a 100%);
+            border-radius: 18px;
+            padding: 24px;
+            color: #ffffff;
+            box-shadow: 0 16px 36px rgba(15, 23, 42, 0.16);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+        }
+
+        .season-head {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .season-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(245, 158, 11, 0.2);
+            border: 1px solid rgba(245, 158, 11, 0.5);
+            color: #fde68a;
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            padding: 4px 11px;
+            border-radius: 999px;
+        }
+
+        .season-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        .season-card {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 13px;
+            overflow: hidden;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+            min-width: 0;
+        }
+
+        .season-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--gold);
+        }
+
+        .season-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .season-card-body {
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+        }
+
+        .season-card-body h3 {
+            font-size: 1.02rem;
+            font-weight: 800;
+            color: #fef3c7;
+            overflow-wrap: anywhere;
+        }
+
+        .season-card-body p {
+            font-size: 0.85rem;
+            color: #e2e8f0;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+        }
+
+        /* Modal Galería Publicitaria Futurista en Tono Claro Suave */
+        .nx-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.58);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+        }
+
+        .nx-modal-backdrop.abierto {
+            display: flex;
+        }
+
+        .nx-gallery-card {
+            width: 100%;
+            max-width: 830px;
+            max-height: 92vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            background:
+                radial-gradient(circle at 92% 6%, rgba(34, 211, 238, 0.20), transparent 36%),
+                radial-gradient(circle at 8% 12%, rgba(99, 102, 241, 0.16), transparent 40%),
+                linear-gradient(160deg, #f3f6fc 0%, #e7eef9 100%);
+            backdrop-filter: blur(16px);
+            color: #0f172a;
+            border: 1.5px solid rgba(79, 70, 229, 0.28);
+            border-radius: 20px;
+            padding: 20px 22px;
+            box-shadow:
+                0 24px 60px rgba(15, 23, 42, 0.34),
+                0 0 0 1px rgba(255, 255, 255, 0.7) inset,
+                0 0 28px rgba(34, 211, 238, 0.16);
+        }
+
+        .nx-gallery-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            border-bottom: 1px solid rgba(79, 70, 229, 0.16);
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+        }
+
+        .nx-gallery-head h3 {
+            font-size: 1.24rem;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: -0.01em;
+            overflow-wrap: anywhere;
+        }
+
+        .nx-gallery-head p {
+            font-size: 0.85rem;
+            color: #475569;
+            margin-top: 3px;
+            overflow-wrap: anywhere;
+        }
+
+        .nx-x-btn {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(79, 70, 229, 0.25);
+            color: #0f172a;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.18s ease;
+        }
+
+        .nx-x-btn:hover {
+            background: #ef4444;
+            border-color: #ef4444;
+            color: #ffffff;
+            transform: scale(1.05);
+        }
+
+        /* Escenario único para fotos y videos con flechas y contador integrados */
+        .nx-media-stage {
+            position: relative;
+            background: #080d1a;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1.5px solid rgba(56, 189, 248, 0.38);
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+        }
+
+        .nx-media-viewport {
+            width: 100%;
+            height: 340px;
+            background: #080d1a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .nx-media-viewport img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        .nx-media-viewport video,
+        .nx-media-viewport iframe {
+            width: 100%;
+            height: 100%;
+            display: block;
+            border: none;
+            background: #000;
+        }
+
+        .nx-arrow-overlay {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 44px;
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: #ffffff;
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 3;
+            transition: all 0.16s ease;
+        }
+
+        .nx-arrow-overlay:hover {
+            background: rgba(79, 70, 229, 0.85);
+            border-color: var(--neon-glow);
+        }
+
+        .nx-arrow-overlay.prev {
+            left: 12px;
+        }
+
+        .nx-arrow-overlay.next {
+            right: 12px;
+        }
+
+        .nx-media-hud {
+            position: absolute;
+            right: 12px;
+            bottom: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(15, 23, 42, 0.84);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #f8fafc;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            z-index: 3;
+        }
+
+        .nx-media-tipo-pill {
+            font-size: 0.66rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 1px 7px;
+            border-radius: 6px;
+            background: #2563eb;
+            color: #ffffff;
+        }
+
+        .nx-media-tipo-pill.video {
+            background: #d97706;
+            color: #ffffff;
+        }
+
+        .nx-thumbs-row {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 10px 2px 4px;
+        }
+
+        .nx-thumb-item {
+            width: 68px;
+            height: 46px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid rgba(148, 163, 184, 0.35);
+            opacity: 0.72;
+            cursor: pointer;
+            flex-shrink: 0;
+            user-select: none;
+            -webkit-user-drag: none;
+            transition: all 0.15s ease;
+        }
+
+        .nx-thumb-item.activa {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.45);
+            opacity: 1;
+            transform: translateY(-1px);
+        }
+
+        .nx-thumb-video {
+            width: 78px;
+            height: 46px;
+            border-radius: 8px;
+            border: 2px solid rgba(79, 70, 229, 0.35);
+            background: linear-gradient(135deg, #e0e7ff, #dbeafe);
+            color: #1e3a8a;
+            font-size: 0.74rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            opacity: 0.85;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.15s ease;
+        }
+
+        .nx-thumb-video.activa {
+            border-color: var(--accent);
+            background: linear-gradient(135deg, #4f46e5, #0891b2);
+            color: #ffffff;
+            opacity: 1;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        /* Barra de Likes / Reacciones en tono claro futurista */
+        .nx-social-bar {
+            margin-top: 14px;
+            padding: 11px 14px;
+            background: var(--futuro-panel);
+            border: 1px solid var(--futuro-borde);
+            border-radius: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+        }
+
+        .nx-reacciones-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .nx-btn-like {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #0f172a;
+            padding: 7px 13px;
+            border-radius: 9px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 36px;
+            transition: all 0.16s ease;
+        }
+
+        .nx-btn-like:hover {
+            border-color: var(--accent);
+            background: #eef2ff;
+            transform: translateY(-1px);
+        }
+
+        .nx-btn-like.activo {
+            background: linear-gradient(135deg, #4f46e5, #0284c7);
+            border-color: #4f46e5;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        }
+
+        .nx-user-status-bar {
+            font-size: 0.8rem;
+            color: #334155;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nx-link-btn {
+            background: none;
+            border: none;
+            color: #4338ca;
+            font-weight: 800;
+            font-size: 0.8rem;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        /* Caja desplegable de Registro / Ingreso Rápido */
+        .nx-auth-box {
+            display: none;
+            margin-top: 12px;
+            padding: 14px;
+            background: rgba(255, 255, 255, 0.88);
+            border: 1.5px solid rgba(8, 145, 178, 0.45);
+            border-radius: 14px;
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.1);
+        }
+
+        .nx-auth-box.visible {
+            display: block;
+        }
+
+        .nx-auth-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .nx-auth-tab {
+            background: #e2e8f0;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .nx-auth-tab.activa {
+            background: linear-gradient(135deg, #4f46e5, #0891b2);
+            color: #ffffff;
+            border-color: transparent;
+        }
+
+        .nx-auth-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .nx-auth-grid input {
+            padding: 9px 11px;
+            border-radius: 9px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #0f172a;
+            font-size: 0.86rem;
+            outline: none;
+            min-width: 0;
+        }
+
+        .nx-auth-grid input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+        }
+
+        .nx-auth-error {
+            color: #b91c1c;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: none;
+        }
+
+        /* Caja de Comentarios en tono claro futurista */
+        .nx-comments-box {
+            margin-top: 14px;
+            padding: 14px;
+            background: var(--futuro-panel);
+            border: 1px solid var(--futuro-borde);
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+        }
+
+        .nx-comments-box h4 {
+            font-size: 0.94rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nx-comment-form {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .nx-comment-form input {
+            flex: 1;
+            padding: 9px 12px;
+            border-radius: 9px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #0f172a;
+            font-size: 0.88rem;
+            outline: none;
+            min-width: 0;
+        }
+
+        .nx-comment-form input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+        }
+
+        .nx-btn-comentar {
+            background: linear-gradient(135deg, #4f46e5, #0284c7);
+            color: #ffffff;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 9px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+            min-height: 38px;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.22);
+        }
+
+        .nx-btn-comentar:hover {
+            opacity: 0.95;
+        }
+
+        .nx-comments-list {
+            max-height: 190px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-right: 4px;
+        }
+
+        .nx-comment-item {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 0.83rem;
+        }
+
+        .nx-comment-meta {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 3px;
+            font-size: 0.76rem;
+            color: #64748b;
+        }
+
+        .nx-comment-meta strong {
+            color: #0f172a;
+            font-size: 0.81rem;
+        }
+
+        .nx-verif-tag {
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+            padding: 1px 6px;
+            border-radius: 999px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            margin-left: 5px;
+        }
+
+        .nx-gallery-foot {
+            margin-top: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn-ir-mapa {
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            color: #ffffff;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 40px;
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+        }
+
+        .btn-cerrar-nx {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            min-height: 40px;
+        }
+
+        .btn-cerrar-nx:hover {
+            background: #e2e8f0;
+        }
+
+        /* Sección de Rubros con imágenes */
+        .categories-section {
+            padding: 38px 0;
+        }
+
+        .section-head {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 22px;
+            gap: 10px;
+        }
+
+        .section-head h2 {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .section-head p {
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .view-all-link {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.92rem;
+            white-space: nowrap;
+        }
+
+        .rubros-img-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .rubro-img-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            text-decoration: none;
+            color: var(--primary);
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .rubro-img-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 26px rgba(15, 23, 42, 0.12);
+            border-color: var(--accent);
+        }
+
+        .rubro-img-card img {
+            width: 100%;
+            height: 138px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .rubro-img-title {
+            padding: 13px 12px;
+            font-size: 0.96rem;
+            font-weight: 700;
+            text-align: center;
+            color: var(--primary);
+        }
+
+        /* Sección Comercios Premium y Destacados */
+        .featured-section {
+            padding: 18px 0 52px;
+        }
+
+        .featured-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 16px;
+        }
+
+        .featured-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 18px;
+            text-decoration: none;
+            color: var(--primary);
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            min-width: 0;
+        }
+
+        .featured-card.premium {
+            border-top: 4px solid var(--gold);
+        }
+
+        .featured-card.destacado {
+            border-top: 4px solid var(--blue);
+        }
+
+        .featured-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 28px rgba(15, 23, 42, 0.12);
+        }
+
+        .featured-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .featured-top h3 {
+            font-size: 1.05rem;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .badge-plan {
+            font-size: 0.68rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 5px;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+
+        .badge-plan.premium {
+            background: var(--gold);
+            color: #090714;
+        }
+
+        .badge-plan.destacado {
+            background: var(--blue);
+            color: #ffffff;
+        }
+
+        .featured-cat {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-top: 2px;
+        }
+
+        .featured-desc {
+            font-size: 0.86rem;
+            color: #475569;
+        }
+
+        .featured-foot {
+            font-size: 0.82rem;
+            color: var(--muted);
+            border-top: 1px solid #f1f5f9;
+            padding-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Sección Planes para Comercios */
+        .plans-section {
+            background: #0f172a;
+            color: #f8fafc;
+            padding: 56px 0 66px;
+        }
+
+        .plans-head {
+            text-align: center;
+            max-width: 680px;
+            margin: 0 auto 34px;
+        }
+
+        .plans-head h2 {
+            font-size: 1.75rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .plans-head p {
+            color: #94a3b8;
+            font-size: 0.95rem;
+        }
+
+        .plans-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .plan-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 24px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 18px;
+            min-width: 0;
+        }
+
+        .plan-card.destacado {
+            border-color: #3b82f6;
+            background: rgba(37, 99, 235, 0.12);
+        }
+
+        .plan-card.premium {
+            border-color: var(--gold);
+            background: linear-gradient(180deg, rgba(245, 158, 11, 0.16), rgba(255, 255, 255, 0.04));
+        }
+
+        .plan-tag {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 3px 9px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+
+        .plan-card.standar .plan-tag { background: #334155; color: #e2e8f0; }
+        .plan-card.destacado .plan-tag { background: #2563eb; color: #ffffff; }
+        .plan-card.premium .plan-tag { background: var(--gold); color: #090714; }
+
+        .plan-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 6px;
+        }
+
+        .plan-card ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            font-size: 0.88rem;
+            color: #cbd5e1;
+            margin-top: 12px;
+        }
+
+        .plan-card ul li i {
+            margin-right: 7px;
+            color: #22d3ee;
+        }
+
+        .plan-card.premium ul li i {
+            color: var(--gold);
+        }
+
+        .btn-plan {
+            display: block;
+            text-align: center;
+            padding: 11px 14px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+        }
+
+        .plan-card.destacado .btn-plan { background: #2563eb; }
+        .plan-card.premium .btn-plan { background: var(--gold); color: #090714; }
+
+        @media (max-width: 860px) {
+            .plans-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 1.25rem;
+            }
+            .nav-actions {
+                gap: 8px;
+                width: 100%;
+                justify-content: space-between;
+            }
+            .nav-link {
+                font-size: 0.84rem;
+            }
+            .btn-primary {
+                padding: 8px 12px;
+                font-size: 0.82rem;
+            }
+            .hero-banner {
+                padding: 44px 14px 52px;
+            }
+            .hero-banner h1 {
+                font-size: 1.72rem;
+            }
+            .hero-banner p {
+                font-size: 0.92rem;
+                margin-bottom: 20px;
+            }
+            .search-card {
+                flex-direction: column;
+                padding: 10px;
+            }
+            .search-card input,
+            .search-card select,
+            .search-card button {
+                width: 100%;
+            }
+            .search-card select {
+                border-left: none;
+                border-top: 1px solid #e2e8f0;
+            }
+            .stats-row {
+                gap: 8px;
+            }
+            .stat-box {
+                padding: 10px 6px;
+            }
+            .stat-box strong {
+                font-size: 1.15rem;
+            }
+            .stat-box span {
+                font-size: 0.7rem;
+            }
+            .season-banner-wrap {
+                padding: 16px;
+                border-radius: 14px;
+            }
+            .season-grid {
+                grid-template-columns: 1fr;
+            }
+            .rubros-img-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+            .rubro-img-card img {
+                height: 105px;
+            }
+            .rubro-img-title {
+                padding: 10px 8px;
+                font-size: 0.86rem;
+            }
+            .nx-gallery-card {
+                padding: 14px;
+                border-radius: 16px;
+            }
+            .nx-auth-grid {
+                grid-template-columns: 1fr;
+            }
+            .nx-comment-form {
+                flex-direction: column;
+            }
+            .nx-media-viewport {
+                height: 220px;
+            }
+            .nx-gallery-foot .btn-ir-mapa,
+            .nx-gallery-foot .btn-cerrar-nx {
+                flex: 1 1 auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    {% set rubros_entrada = [
+        ('Médico', 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=600&q=70'),
+        ('Restaurantes', 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=600&q=70'),
+        ('Comercios y Tiendas', 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=600&q=70'),
+        ('Automotor', 'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=600&q=70'),
+        ('Hogar y Servicios', 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=600&q=70'),
+        ('Turismo', 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=70'),
+        ('Salud', 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=600&q=70'),
+        ('Educación', 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=600&q=70'),
+        ('Entretenimiento', 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=600&q=70'),
+        ('Tecnología', 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=70'),
+        ('Servicios Profesionales', 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=600&q=70'),
+        ('Belleza y Cuidado Personal', 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=600&q=70'),
+        ('Mascotas', 'https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=600&q=70')
+    ] %}
+
+    {% set portadas_alternativas = [
+        'https://images.unsplash.com/photo-1512389142860-9c449e58a543?auto=format&fit=crop&w=800&q=75',
+        'https://images.unsplash.com/photo-1543589077-47d81606c1bf?auto=format&fit=crop&w=800&q=75',
+        'https://images.unsplash.com/photo-1513885535751-8b9238bd345a?auto=format&fit=crop&w=800&q=75',
+        'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=800&q=75'
+    ] %}
+
+    {% set h_cfg = hero_config if hero_config is defined and hero_config else {'tipo': 'imagen', 'imagenes': ['https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1600&q=75'], 'video_url': '', 'intervalo_seg': 6} %}
+    {% set h_vid = (h_cfg.video_url or '').strip() %}
+    {% set h_imgs = h_cfg.imagenes if h_cfg.imagenes is defined and h_cfg.imagenes else ['https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1600&q=75'] %}
+    {% set h_intervalo = h_cfg.intervalo_seg if h_cfg.intervalo_seg is defined else 6 %}
+
+    <header class="navbar">
+        <div class="container nav-content">
+            <a href="/" class="logo">
+                <span class="logo-badge"><i class="fa-solid fa-location-dot"></i></span>
+                NoxurMark
+            </a>
+
+            <nav class="nav-actions">
+                <a href="#rubros" class="nav-link">{{ t('rubros') if t is defined else 'Rubros' }}</a>
+                <a href="#planes" class="nav-link">{{ t('planes') if t is defined else 'Planes' }}</a>
+                <a href="{{ url_for('index') }}" class="nav-link">{{ t('ver_mapa') if t is defined else 'Ver Mapa' }}</a>
+                {% if paises_disponibles is defined and region is defined %}
+                    <select class="country-select" aria-label="País" onchange="if(this.value) window.location.href='/cambiar-pais/' + this.value;">
+                        {% for cod, info in paises_disponibles.items() %}
+                            <option value="{{ cod }}" {% if region.codigo == cod %}selected{% endif %}>
+                                {{ info.bandera }} {{ info.pais_nombre }} ({{ info.doc_corto }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                {% endif %}
+                <span id="navUsuarioPublico" class="user-pill-nav" style="{% if not usuario_publico %}display:none;{% endif %}">
+                    <i class="fa-solid fa-user-check"></i>
+                    <span id="navUsuarioNombre">{{ usuario_publico.nombre_completo if usuario_publico else '' }}</span>
+                </span>
+                <a href="{{ url_for('registrar') }}" class="btn-primary">
+                    <i class="fa-solid fa-store"></i> {{ t('registrar_negocio') if t is defined else 'Registrar mi Negocio' }}
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero-banner">
+        {% if h_cfg.tipo == 'video' and h_vid %}
+            {% if 'youtube.com/watch?v=' in h_vid or 'youtu.be/' in h_vid %}
+                {% set yt_id = h_vid.split('v=')[-1].split('&')[0] if 'v=' in h_vid else h_vid.split('/')[-1].split('?')[0] %}
+                <iframe class="hero-bg-media" src="https://www.youtube.com/embed/{{ yt_id }}?autoplay=1&mute=1&loop=1&playlist={{ yt_id }}&controls=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+            {% else %}
+                <video class="hero-bg-media" src="{{ h_vid }}" autoplay muted loop playsinline></video>
+            {% endif %}
+        {% else %}
+            {% for img_src in h_imgs %}
+                <img class="hero-bg-media hero-slide-img {% if loop.first %}activa{% endif %}" src="{{ img_src }}" alt="Fondo de temporada NoxurMark {{ loop.index }}">
+            {% endfor %}
+        {% endif %}
+        <div class="hero-bg-overlay"></div>
+        <div class="container">
+            <h1>{{ t('hero_titulo') if t is defined else 'Descubrí comercios, clínicas y servicios locales' }}</h1>
+            <p>{{ t('hero_subtitulo') if t is defined else 'Encontrá especialistas, restaurantes, talleres y profesionales con contacto directo y ubicación en el mapa.' }}</p>
+
+            <form action="{{ url_for('index') }}" method="GET" class="search-card">
+                <input type="text" name="q" placeholder="{{ t('buscar_placeholder') if t is defined else '¿Qué estás buscando? Ej: Odontólogo, Sushi, Gomería...' }}">
+                <select name="rubro">
+                    <option value="">Todos los rubros</option>
+                    {% for nombre_rubro, _ in rubros_entrada %}
+                        <option value="{{ nombre_rubro }}">{{ nombre_rubro }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit"><i class="fa-solid fa-magnifying-glass"></i> Buscar</button>
+            </form>
+
+            <div class="stats-row">
+                <div class="stat-box">
+                    <strong>{{ total_comercios }}+</strong>
+                    <span>Comercios y Servicios</span>
+                </div>
+                <div class="stat-box">
+                    <strong>13</strong>
+                    <span>Rubros Principales</span>
+                </div>
+                <div class="stat-box">
+                    <strong>60+</strong>
+                    <span>Especialidades</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {% if publicidades_temporada %}
+    <section class="season-section">
+        <div class="container">
+            <div class="season-banner-wrap">
+                <div class="season-head">
+                    <div>
+                        <span class="season-pill">
+                            <i class="fa-solid fa-sparkles"></i> Especial {{ publicidades_temporada[0].temporada or 'Temporada' }}
+                        </span>
+                        <h2 style="font-size:1.35rem; font-weight:800; margin-top:6px;">
+                            Promociones y Destacados de Temporada
+                        </h2>
+                    </div>
+                    <a href="{{ url_for('index') }}" style="color:#fde68a; text-decoration:none; font-weight:700; font-size:0.9rem;">
+                        Ver todos en el mapa →
+                    </a>
+                </div>
+
+                <div class="season-grid" id="grillaPortadaUnica">
+                    {% for pub in publicidades_temporada %}
+                        {% set imgs_split = (pub.imagen_url or '').replace('\n', ',').split(',') %}
+                        {% set primera_img = '' %}
+                        {% for im in imgs_split %}
+                            {% if im.strip() and not primera_img %}
+                                {% set primera_img = im.strip() %}
+                            {% endif %}
+                        {% endfor %}
+                        {% set respaldo_img = portadas_alternativas[loop.index0 % (portadas_alternativas|length)] %}
+                        {% set img_tarjeta = primera_img or respaldo_img %}
+
+                        <div
+                            class="season-card"
+                            data-id="{{ pub.id }}"
+                            data-clave-unica="{{ (pub.cuit_comercio or pub.titulo)|trim|lower }}"
+                            data-titulo="{{ pub.titulo }}"
+                            data-subtitulo="{{ pub.subtitulo or '' }}"
+                            data-enlace="{{ pub.enlace_url or url_for('index') }}"
+                            data-fotos="{{ pub.imagen_url or img_tarjeta }}"
+                            data-videos="{{ pub.video_url if 'video_url' in pub.keys() and pub.video_url else '' }}"
+                            onclick="abrirGaleriaDirecta(this)"
+                        >
+                            <img src="{{ img_tarjeta }}" alt="{{ pub.titulo }}" loading="lazy">
+                            <div class="season-card-body">
+                                <h3>{{ pub.titulo }}</h3>
+                                {% if pub.subtitulo %}
+                                    <p>{{ pub.subtitulo }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Modal Galería Publicitaria Futurista (Tono Claro Suave) -->
+    <div id="modalGaleriaPublicidad" class="nx-modal-backdrop" role="dialog" aria-modal="true">
+        <div class="nx-gallery-card">
+            <div class="nx-gallery-head">
+                <div>
+                    <h3 id="galTitulo">Publicidad</h3>
+                    <p id="galSubtitulo"></p>
+                </div>
+                <button type="button" id="btnCerrarGaleriaPub" class="nx-x-btn" title="Cerrar">✕</button>
+            </div>
+
+            <!-- Pantalla única para fotos y videos -->
+            <div id="galBloqueMediaUnificado">
+                <div class="nx-media-stage">
+                    <button type="button" id="btnMediaAnt" class="nx-arrow-overlay prev" title="Anterior">‹</button>
+                    <div id="galMediaViewport" class="nx-media-viewport"></div>
+                    <button type="button" id="btnMediaSig" class="nx-arrow-overlay next" title="Siguiente">›</button>
+                    <div class="nx-media-hud">
+                        <span id="galMediaTipoPill" class="nx-media-tipo-pill">FOTO 1</span>
+                        <span id="galMediaContador">1 de 1</span>
+                    </div>
+                </div>
+                <div id="galMiniaturas" class="nx-thumbs-row"></div>
+            </div>
+
+            <!-- Barra de Reacciones (Likes) y Estado de Usuario -->
+            <div class="nx-social-bar">
+                <div class="nx-reacciones-group">
+                    <button type="button" class="nx-btn-like" id="btnPubMeGusta" onclick="enviarReaccionPublicidad('me_gusta')">
+                        👍 Me gusta <span id="cntPubMeGusta">0</span>
+                    </button>
+                    <button type="button" class="nx-btn-like" id="btnPubMeEncanta" onclick="enviarReaccionPublicidad('me_encanta')">
+                        ❤️ Me encanta <span id="cntPubMeEncanta">0</span>
+                    </button>
+                    <button type="button" class="nx-btn-like" id="btnPubNoMeGusta" onclick="enviarReaccionPublicidad('no_me_gusta')">
+                        👎 <span id="cntPubNoMeGusta">0</span>
+                    </button>
+                </div>
+
+                <div class="nx-user-status-bar" id="galEstadoUsuarioBar">
+                    <span id="galTextoUsuario">Registrate o ingresá para dar Like o comentar</span>
+                    <button type="button" class="nx-link-btn" id="btnAbrirAuthGal" onclick="mostrarCajaAuth('registro')">
+                        Registrarme / Ingresar
+                    </button>
+                    <button type="button" class="nx-link-btn" id="btnSalirAuthGal" style="display:none; color:#b91c1c;" onclick="cerrarSesionUsuarioPublico()">
+                        Salir
+                    </button>
+                </div>
+            </div>
+
+            <!-- Caja desplegable de Registro / Ingreso Rápido (usuarios_publicos) -->
+            <div id="galCajaAuth" class="nx-auth-box">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
+                    <div class="nx-auth-tabs" style="margin-bottom:0;">
+                        <button type="button" class="nx-auth-tab activa" id="tabAuthRegistro" onclick="cambiarModoAuth('registro')">Crear Cuenta Gratis</button>
+                        <button type="button" class="nx-auth-tab" id="tabAuthLogin" onclick="cambiarModoAuth('login')">Ya tengo cuenta</button>
+                    </div>
+                    <button type="button" class="nx-link-btn" onclick="ocultarCajaAuth()">Cerrar ✕</button>
+                </div>
+
+                <div id="authErrorMsg" class="nx-auth-error"></div>
+
+                <!-- Formulario Registro Rápido -->
+                <div id="formAuthRegistro">
+                    <div class="nx-auth-grid">
+                        <input type="text" id="regPubNombre" placeholder="Nombre *">
+                        <input type="text" id="regPubApellido" placeholder="Apellido *">
+                        <input type="text" id="regPubDni" placeholder="{{ region.doc_corto if region is defined else 'DNI' }} *">
+                        <input type="email" id="regPubMail" placeholder="Correo electrónico (ej: usuario@gmail.com) *">
+                        <input type="text" id="regPubTelefono" placeholder="Teléfono / WhatsApp (opcional)">
+                        <input type="password" id="regPubPass" placeholder="Contraseña (mín. 4 caracteres) *">
+                    </div>
+                    <div style="margin-top:10px; display:flex; justify-content:flex-end;">
+                        <button type="button" class="nx-btn-comentar" onclick="enviarRegistroUsuarioPublico()">
+                            Registrarme y continuar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Formulario Login Rápido -->
+                <div id="formAuthLogin" style="display:none;">
+                    <div class="nx-auth-grid">
+                        <input type="text" id="logPubIdent" placeholder="Tu {{ region.doc_corto if region is defined else 'DNI' }} o Correo *">
+                        <input type="password" id="logPubPass" placeholder="Tu Contraseña *">
+                    </div>
+                    <div style="margin-top:10px; display:flex; justify-content:flex-end;">
+                        <button type="button" class="nx-btn-comentar" onclick="enviarLoginUsuarioPublico()">
+                            Ingresar
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección de Comentarios -->
+            <div class="nx-comments-box">
+                <h4>
+                    <span><i class="fa-regular fa-comments"></i> Comentarios (<span id="cntTotalComentarios">0</span>)</span>
+                    <span style="font-size:0.74rem; color:#4f46e5; font-weight:700;">Comunidad NoxurMark</span>
+                </h4>
+
+                <div class="nx-comment-form">
+                    <input type="text" id="inputNuevoComentario" maxlength="400" placeholder="Escribí tu comentario sobre esta promoción o comercio...">
+                    <button type="button" class="nx-btn-comentar" onclick="enviarComentarioPublicidad()">
+                        <i class="fa-solid fa-paper-plane"></i> Publicar
+                    </button>
+                </div>
+
+                <div id="listaComentariosPub" class="nx-comments-list">
+                    <div style="color:#64748b; font-size:0.82rem;">Cargando comentarios...</div>
+                </div>
+            </div>
+
+            <div class="nx-gallery-foot">
+                <button type="button" id="btnGalIrMapa" class="btn-ir-mapa">
+                    <i class="fa-solid fa-map-location-dot"></i> Ir al Mapa
+                </button>
+                <button type="button" id="btnGalCerrar" class="btn-cerrar-nx">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <section id="rubros" class="categories-section">
+        <div class="container">
+            <div class="section-head">
+                <div>
+                    <h2>Explorar por Rubro</h2>
+                    <p>Seleccioná una categoría para ver los comercios y su ubicación en el mapa.</p>
+                </div>
+                <a href="{{ url_for('index') }}" class="view-all-link">Ver todos →</a>
+            </div>
+
+            <div class="rubros-img-grid">
+                {% for nombre_rubro, img_url in rubros_entrada %}
+                    <a href="{{ url_for('index', rubro=nombre_rubro) }}" class="rubro-img-card">
+                        <img src="{{ img_url }}" alt="{{ nombre_rubro }}" loading="lazy">
+                        <div class="rubro-img-title">{{ nombre_rubro }}</div>
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    {% if comercios_destacados %}
+    <section class="featured-section">
+        <div class="container">
+            <div class="section-head">
+                <div>
+                    <h2>Comercios Recomendados</h2>
+                    <p>Negocios con plan Premium y Destacado verificados en NoxurMark.</p>
+                </div>
+                <a href="{{ url_for('index') }}" class="view-all-link">Explorar mapa →</a>
+            </div>
+
+            <div class="featured-grid">
+                {% for com in comercios_destacados %}
+                    {% set plan_norm = (com.plan_publicidad or 'standar')|trim|lower %}
+                    <a href="{{ url_for('index', q=com.nombrecomercial) }}" class="featured-card {{ plan_norm }}">
+                        <div>
+                            <div class="featured-top">
+                                <h3>{{ com.nombrecomercial }}</h3>
+                                <span class="badge-plan {{ plan_norm }}">{{ plan_norm|upper }}</span>
+                            </div>
+                            <div class="featured-cat">{{ com.rubro }}{% if com.subrubro %} · {{ com.subrubro }}{% endif %}</div>
+                            {% if com.resumen_oferta %}
+                                <p class="featured-desc" style="margin-top:8px;">{{ com.resumen_oferta }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="featured-foot">
+                            <span><i class="fa-solid fa-location-dot"></i> {{ com.direccioncomercial or com.direccion }}</span>
+                            <strong style="color:var(--accent);">Ver →</strong>
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <section id="planes" class="plans-section">
+        <div class="container">
+            <div class="plans-head">
+                <h2>Potenciá la visibilidad de tu comercio</h2>
+                <p>Elegí el nivel de exposición y herramientas digitales dentro de NoxurMark.</p>
+            </div>
+
+            <div class="plans-grid">
+                <div class="plan-card standar">
+                    <div>
+                        <span class="plan-tag">Plan Standar</span>
+                        <h3>Presencia Esencial</h3>
+                        <ul>
+                            <li><i class="fa-solid fa-check"></i> Ubicación en el mapa interactivo</li>
+                            <li><i class="fa-solid fa-check"></i> Ficha con dirección, teléfono y rubro</li>
+                            <li><i class="fa-solid fa-check"></i> Recepción de consultas por correo</li>
+                            <li><i class="fa-solid fa-check"></i> Gestión básica de clientes y turnos</li>
+                        </ul>
+                    </div>
+                    <a href="{{ url_for('registrar') }}" class="btn-plan">Registrar como Standar</a>
+                </div>
+
+                <div class="plan-card destacado">
+                    <div>
+                        <span class="plan-tag">Plan Destacado</span>
+                        <h3>Mayor Alcance Local</h3>
+                        <ul>
+                            <li><i class="fa-solid fa-check"></i> Posicionamiento preferencial sobre Standar</li>
+                            <li><i class="fa-solid fa-check"></i> Insignia azul de comercio Destacado</li>
+                            <li><i class="fa-solid fa-check"></i> Botón directo a WhatsApp con mensaje pre-armado</li>
+                            <li><i class="fa-solid fa-check"></i> Aparición en recomendados de portada</li>
+                        </ul>
+                    </div>
+                    <a href="{{ url_for('registrar') }}" class="btn-plan">Elegir Destacado</a>
+                </div>
+
+                <div class="plan-card premium">
+                    <div>
+                        <span class="plan-tag">Plan Premium</span>
+                        <h3>Máxima Prioridad y Turnos</h3>
+                        <ul>
+                            <li><i class="fa-solid fa-star"></i> Primeros lugares en búsquedas y rubros</li>
+                            <li><i class="fa-solid fa-star"></i> Insignia dorada Premium en lista y portada</li>
+                            <li><i class="fa-solid fa-star"></i> Asistente de WhatsApp + enlace a sitio web</li>
+                            <li><i class="fa-solid fa-star"></i> Agenda de turnos con verificación por código</li>
+                        </ul>
+                    </div>
+                    <a href="{{ url_for('registrar') }}" class="btn-plan">Elegir Premium</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        (function rotarImagenesHero() {
+            const slides = Array.from(document.querySelectorAll('.hero-slide-img'));
+            if (slides.length <= 1) return;
+            const seg = Math.max(2, Math.min(60, Number({{ h_intervalo | int }}) || 6));
+            let idx = 0;
+            setInterval(() => {
+                slides[idx].classList.remove('activa');
+                idx = (idx + 1) % slides.length;
+                slides[idx].classList.add('activa');
+            }, seg * 1000);
+        })();
+
+        const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token or "" }}';
+
+        function postJsonCsrf(url, payload) {
+            return fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': CSRF_TOKEN
+                },
+                body: JSON.stringify({ ...payload, csrf_token: CSRF_TOKEN })
+            });
+        }
+
+        (function consolidarTarjetasPortada() {
+            const grilla = document.getElementById('grillaPortadaUnica');
+            if (!grilla) return;
+            const vistas = new Map();
+            Array.from(grilla.querySelectorAll('.season-card')).forEach(card => {
+                const clave = (card.dataset.claveUnica || '').trim();
+                if (!clave) return;
+                if (!vistas.has(clave)) {
+                    vistas.set(clave, card);
+                } else {
+                    const base = vistas.get(clave);
+                    const fotosExtra = (card.dataset.fotos || '').trim();
+                    const videosExtra = (card.dataset.videos || '').trim();
+                    if (fotosExtra) {
+                        base.dataset.fotos = [base.dataset.fotos, fotosExtra].filter(Boolean).join(', ');
+                    }
+                    if (videosExtra) {
+                        base.dataset.videos = [base.dataset.videos, videosExtra].filter(Boolean).join(', ');
+                    }
+                    card.remove();
+                }
+            });
+        })();
+
+        const modalGaleriaPub = document.getElementById('modalGaleriaPublicidad');
+        let placaActual = null;
+        let idxMediaActual = 0;
+        let usuarioPublicoActual = {{ usuario_publico | tojson if usuario_publico else 'null' }};
+        let accionPendienteTrasAuth = null;
+
+        document.getElementById('galMediaViewport').addEventListener('contextmenu', (e) => {
+            if (e.target && e.target.tagName === 'IMG') {
+                e.preventDefault();
+            }
+        });
+
+        function actualizarUIUsuarioPublico() {
+            const navPill = document.getElementById('navUsuarioPublico');
+            const navNom = document.getElementById('navUsuarioNombre');
+            const galTxt = document.getElementById('galTextoUsuario');
+            const btnAbrir = document.getElementById('btnAbrirAuthGal');
+            const btnSalir = document.getElementById('btnSalirAuthGal');
+
+            if (usuarioPublicoActual) {
+                navPill.style.display = 'inline-flex';
+                navNom.textContent = usuarioPublicoActual.nombre_completo;
+                galTxt.innerHTML = `<i class="fa-solid fa-user-check" style="color:#0284c7;"></i> Conectado como <strong>${usuarioPublicoActual.nombre_completo}</strong>`;
+                btnAbrir.style.display = 'none';
+                btnSalir.style.display = 'inline';
+                ocultarCajaAuth();
+            } else {
+                navPill.style.display = 'none';
+                galTxt.textContent = 'Registrate o ingresá para dar Like o comentar';
+                btnAbrir.style.display = 'inline';
+                btnSalir.style.display = 'none';
+            }
+        }
+
+        function mostrarCajaAuth(modo = 'registro') {
+            document.getElementById('galCajaAuth').classList.add('visible');
+            cambiarModoAuth(modo);
+        }
+
+        function ocultarCajaAuth() {
+            document.getElementById('galCajaAuth').classList.remove('visible');
+            const err = document.getElementById('authErrorMsg');
+            err.style.display = 'none';
+            err.textContent = '';
+        }
+
+        function cambiarModoAuth(modo) {
+            const esReg = (modo === 'registro');
+            document.getElementById('tabAuthRegistro').classList.toggle('activa', esReg);
+            document.getElementById('tabAuthLogin').classList.toggle('activa', !esReg);
+            document.getElementById('formAuthRegistro').style.display = esReg ? 'block' : 'none';
+            document.getElementById('formAuthLogin').style.display = esReg ? 'none' : 'block';
+            const err = document.getElementById('authErrorMsg');
+            err.style.display = 'none';
+        }
+
+        function mostrarErrorAuth(msg) {
+            const err = document.getElementById('authErrorMsg');
+            err.textContent = msg;
+            err.style.display = 'block';
+        }
+
+        async function enviarRegistroUsuarioPublico() {
+            const payload = {
+                nombre: document.getElementById('regPubNombre').value.trim(),
+                apellido: document.getElementById('regPubApellido').value.trim(),
+                dni: document.getElementById('regPubDni').value.trim(),
+                mail: document.getElementById('regPubMail').value.trim(),
+                telefono: document.getElementById('regPubTelefono').value.trim(),
+                password: document.getElementById('regPubPass').value.trim()
+            };
+            try {
+                const resp = await postJsonCsrf('/api/usuarios_publicos/registro', payload);
+                const data = await resp.json();
+                if (!data.ok) {
+                    mostrarErrorAuth(data.error || 'No se pudo completar el registro.');
+                    return;
+                }
+                usuarioPublicoActual = data.usuario;
+                actualizarUIUsuarioPublico();
+                if (placaActual) cargarInteraccionPublicidad(placaActual.id);
+                if (accionPendienteTrasAuth) {
+                    const fn = accionPendienteTrasAuth;
+                    accionPendienteTrasAuth = null;
+                    fn();
+                }
+            } catch (e) {
+                mostrarErrorAuth('Error de conexión al registrar.');
+            }
+        }
+
+        async function enviarLoginUsuarioPublico() {
+            const payload = {
+                identificador: document.getElementById('logPubIdent').value.trim(),
+                password: document.getElementById('logPubPass').value.trim()
+            };
+            try {
+                const resp = await postJsonCsrf('/api/usuarios_publicos/login', payload);
+                const data = await resp.json();
+                if (!data.ok) {
+                    mostrarErrorAuth(data.error || 'Datos incorrectos.');
+                    return;
+                }
+                usuarioPublicoActual = data.usuario;
+                actualizarUIUsuarioPublico();
+                if (placaActual) cargarInteraccionPublicidad(placaActual.id);
+                if (accionPendienteTrasAuth) {
+                    const fn = accionPendienteTrasAuth;
+                    accionPendienteTrasAuth = null;
+                    fn();
+                }
+            } catch (e) {
+                mostrarErrorAuth('Error de conexión al iniciar sesión.');
+            }
+        }
+
+        async function cerrarSesionUsuarioPublico() {
+            await postJsonCsrf('/api/usuarios_publicos/logout', {});
+            usuarioPublicoActual = null;
+            actualizarUIUsuarioPublico();
+            if (placaActual) cargarInteraccionPublicidad(placaActual.id);
+        }
+
+        function renderizarInteraccion(data) {
+            document.getElementById('cntPubMeGusta').textContent = data.me_gusta || 0;
+            document.getElementById('cntPubMeEncanta').textContent = data.me_encanta || 0;
+            document.getElementById('cntPubNoMeGusta').textContent = data.no_me_gusta || 0;
+
+            const mi = data.mi_reaccion || '';
+            document.getElementById('btnPubMeGusta').classList.toggle('activo', mi === 'me_gusta');
+            document.getElementById('btnPubMeEncanta').classList.toggle('activo', mi === 'me_encanta');
+            document.getElementById('btnPubNoMeGusta').classList.toggle('activo', mi === 'no_me_gusta');
+
+            const lista = document.getElementById('listaComentariosPub');
+            const comentarios = Array.isArray(data.comentarios) ? data.comentarios : [];
+            document.getElementById('cntTotalComentarios').textContent = comentarios.length;
+
+            if (!comentarios.length) {
+                lista.innerHTML = '<div style="color:#64748b; font-size:0.82rem;">Aún no hay comentarios. ¡Sé el primero en opinar!</div>';
+                return;
+            }
+
+            lista.innerHTML = '';
+            comentarios.forEach(c => {
+                const item = document.createElement('div');
+                item.className = 'nx-comment-item';
+
+                const meta = document.createElement('div');
+                meta.className = 'nx-comment-meta';
+
+                const left = document.createElement('span');
+                const strong = document.createElement('strong');
+                strong.textContent = c.autor_nombre || 'Usuario';
+                left.appendChild(strong);
+
+                if (c.es_verificado) {
+                    const tag = document.createElement('span');
+                    tag.className = 'nx-verif-tag';
+                    tag.textContent = 'Cliente verificado';
+                    left.appendChild(tag);
+                }
+
+                const fecha = document.createElement('span');
+                fecha.textContent = c.fecha_fmt || '';
+
+                meta.appendChild(left);
+                meta.appendChild(fecha);
+
+                const body = document.createElement('div');
+                body.style.color = '#1e293b';
+                body.textContent = c.comentario || '';
+
+                item.appendChild(meta);
+                item.appendChild(body);
+                lista.appendChild(item);
+            });
+        }
+
+        async function cargarInteraccionPublicidad(pubId) {
+            if (!pubId) return;
+            try {
+                const resp = await fetch(`/api/publicidades/${encodeURIComponent(pubId)}/interaccion`);
+                const data = await resp.json();
+                if (data.ok) {
+                    if (data.usuario) {
+                        usuarioPublicoActual = data.usuario;
+                        actualizarUIUsuarioPublico();
+                    }
+                    renderizarInteraccion(data);
+                }
+            } catch (e) {
+                console.warn('Error cargando interacción:', e);
+            }
+        }
+
+        async function enviarReaccionPublicidad(tipo) {
+            if (!placaActual) return;
+            if (!usuarioPublicoActual) {
+                accionPendienteTrasAuth = () => enviarReaccionPublicidad(tipo);
+                mostrarCajaAuth('registro');
+                return;
+            }
+
+            try {
+                const resp = await postJsonCsrf(`/api/publicidades/${encodeURIComponent(placaActual.id)}/reaccion`, { tipo });
+                const data = await resp.json();
+                if (data.requiere_registro) {
+                    usuarioPublicoActual = null;
+                    actualizarUIUsuarioPublico();
+                    accionPendienteTrasAuth = () => enviarReaccionPublicidad(tipo);
+                    mostrarCajaAuth('registro');
+                    return;
+                }
+                if (data.ok) {
+                    renderizarInteraccion(data);
+                }
+            } catch (e) {
+                console.error('Error enviando reacción:', e);
+            }
+        }
+
+        async function enviarComentarioPublicidad() {
+            if (!placaActual) return;
+            const input = document.getElementById('inputNuevoComentario');
+            const texto = input.value.trim();
+            if (!texto) {
+                input.focus();
+                return;
+            }
+
+            if (!usuarioPublicoActual) {
+                accionPendienteTrasAuth = () => enviarComentarioPublicidad();
+                mostrarCajaAuth('registro');
+                return;
+            }
+
+            try {
+                const resp = await postJsonCsrf(`/api/publicidades/${encodeURIComponent(placaActual.id)}/comentario`, { comentario: texto });
+                const data = await resp.json();
+                if (data.requiere_registro) {
+                    usuarioPublicoActual = null;
+                    actualizarUIUsuarioPublico();
+                    accionPendienteTrasAuth = () => enviarComentarioPublicidad();
+                    mostrarCajaAuth('registro');
+                    return;
+                }
+                if (data.ok) {
+                    input.value = '';
+                    renderizarInteraccion(data);
+                } else {
+                    alert(data.error || 'No se pudo publicar el comentario.');
+                }
+            } catch (e) {
+                alert('Error al publicar el comentario.');
+            }
+        }
+
+        function separarListaUnica(texto, maxItems) {
+            if (!texto) return [];
+            const vistas = new Set();
+            const out = [];
+            for (const raw of texto.split(/[\n,]+/)) {
+                const item = raw.trim();
+                if (item && !vistas.has(item)) {
+                    vistas.add(item);
+                    out.push(item);
+                    if (out.length >= maxItems) break;
+                }
+            }
+            return out;
+        }
+
+        function renderizarMediaUnificada() {
+            const bloque = document.getElementById('galBloqueMediaUnificado');
+            const viewport = document.getElementById('galMediaViewport');
+            const btnAnt = document.getElementById('btnMediaAnt');
+            const btnSig = document.getElementById('btnMediaSig');
+            const items = placaActual ? placaActual.items : [];
+
+            viewport.innerHTML = '';
+            if (!items.length) {
+                bloque.style.display = 'none';
+                return;
+            }
+
+            bloque.style.display = 'block';
+            if (idxMediaActual >= items.length) idxMediaActual = 0;
+            if (idxMediaActual < 0) idxMediaActual = items.length - 1;
+
+            const mostrarFlechas = items.length > 1 ? 'inline-flex' : 'none';
+            btnAnt.style.display = mostrarFlechas;
+            btnSig.style.display = mostrarFlechas;
+
+            const actual = items[idxMediaActual];
+            const tipoPill = document.getElementById('galMediaTipoPill');
+            tipoPill.textContent = actual.tipo === 'video' ? `VIDEO ${actual.num}` : `FOTO ${actual.num}`;
+            tipoPill.className = `nx-media-tipo-pill ${actual.tipo === 'video' ? 'video' : ''}`;
+            document.getElementById('galMediaContador').textContent = `${idxMediaActual + 1} de ${items.length}`;
+
+            if (actual.tipo === 'video') {
+                const ytMatch = actual.url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{6,})/);
+                if (ytMatch) {
+                    viewport.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytMatch[1]}" allowfullscreen></iframe>`;
+                } else {
+                    viewport.innerHTML = `<video src="${actual.url}" controls playsinline></video>`;
+                }
+            } else {
+                const imgEl = document.createElement('img');
+                imgEl.src = actual.url;
+                imgEl.alt = `${placaActual.titulo} - Foto ${actual.num}`;
+                viewport.appendChild(imgEl);
+            }
+
+            const thumbs = document.getElementById('galMiniaturas');
+            thumbs.innerHTML = '';
+            items.forEach((it, i) => {
+                if (it.tipo === 'video') {
+                    const btnVid = document.createElement('button');
+                    btnVid.type = 'button';
+                    btnVid.className = `nx-thumb-video ${i === idxMediaActual ? 'activa' : ''}`;
+                    btnVid.innerHTML = `<i class="fa-solid fa-play"></i> Video ${it.num}`;
+                    btnVid.onclick = () => {
+                        idxMediaActual = i;
+                        renderizarMediaUnificada();
+                    };
+                    thumbs.appendChild(btnVid);
+                } else {
+                    const img = document.createElement('img');
+                    img.src = it.url;
+                    img.alt = `Foto ${it.num}`;
+                    img.className = `nx-thumb-item ${i === idxMediaActual ? 'activa' : ''}`;
+                    img.onclick = () => {
+                        idxMediaActual = i;
+                        renderizarMediaUnificada();
+                    };
+                    thumbs.appendChild(img);
+                }
+            });
+        }
+
+        function abrirGaleriaDirecta(el) {
+            const fotos = separarListaUnica(el.dataset.fotos || '', 10);
+            const videos = separarListaUnica(el.dataset.videos || '', 2);
+            const itemsUnificados = [
+                ...fotos.map((url, i) => ({ tipo: 'foto', url, num: i + 1 })),
+                ...videos.map((url, i) => ({ tipo: 'video', url, num: i + 1 }))
+            ];
+
+            placaActual = {
+                id: el.dataset.id || '',
+                titulo: el.dataset.titulo || 'Publicidad',
+                subtitulo: el.dataset.subtitulo || '',
+                enlace: el.dataset.enlace || "{{ url_for('index') }}",
+                items: itemsUnificados
+            };
+
+            idxMediaActual = 0;
+            document.getElementById('galTitulo').textContent = placaActual.titulo;
+            document.getElementById('galSubtitulo').textContent = placaActual.subtitulo;
+            document.getElementById('inputNuevoComentario').value = '';
+            document.getElementById('listaComentariosPub').innerHTML = '<div style="color:#64748b; font-size:0.82rem;">Cargando comentarios...</div>';
+            ocultarCajaAuth();
+            actualizarUIUsuarioPublico();
+            renderizarMediaUnificada();
+            modalGaleriaPub.classList.add('abierto');
+            cargarInteraccionPublicidad(placaActual.id);
+        }
+
+        document.getElementById('btnGalIrMapa').addEventListener('click', () => {
+            if (placaActual && placaActual.enlace) {
+                window.location.href = placaActual.enlace;
+            }
+        });
+
+        document.getElementById('btnMediaAnt').addEventListener('click', () => {
+            idxMediaActual--;
+            renderizarMediaUnificada();
+        });
+
+        document.getElementById('btnMediaSig').addEventListener('click', () => {
+            idxMediaActual++;
+            renderizarMediaUnificada();
+        });
+
+        function cerrarGaleriaPub() {
+            document.getElementById('galMediaViewport').innerHTML = '';
+            modalGaleriaPub.classList.remove('abierto');
+        }
+
+        document.getElementById('btnCerrarGaleriaPub').addEventListener('click', cerrarGaleriaPub);
+        document.getElementById('btnGalCerrar').addEventListener('click', cerrarGaleriaPub);
+        actualizarUIUsuarioPublico();
+    </script>
+
+</body>
+</html>

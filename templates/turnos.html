@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="{{ region.lang if region is defined and region.lang else 'es' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reserva de Turnos | NoxurMark</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+
+        .top-header {
+            background: #0f172a;
+            color: #ffffff;
+            padding: 14px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .top-header-right {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .top-header a {
+            color: #e2e8f0;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.92rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .country-select {
+            padding: 6px 9px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: #1e293b;
+            color: #ffffff;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .page-wrap {
+            max-width: 1160px;
+            margin: 28px auto 50px;
+            padding: 0 20px;
+        }
+
+        .comercio-banner {
+            background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+            color: #ffffff;
+            border-radius: 14px;
+            padding: 20px 26px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 24px;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+        }
+
+        .rubro-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.16);
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .comercio-banner h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+
+        .comercio-banner small {
+            color: #cbd5e1;
+            font-size: 0.85rem;
+        }
+
+        .btn-cambiar {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #ffffff;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .alert-ok {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .grid-turnos {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .card-box {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            padding: 22px;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+        }
+
+        .card-box h2 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #0f172a;
+        }
+
+        .field {
+            margin-bottom: 13px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 0.83rem;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 5px;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            color: #0f172a;
+            background: #f8fafc;
+        }
+
+        .two-cols {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .cliente-aviso {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #1d4ed8;
+            margin-top: 4px;
+            min-height: 18px;
+        }
+
+        .btn-confirmar {
+            width: 100%;
+            background: #2563eb;
+            color: #ffffff;
+            border: none;
+            padding: 12px;
+            border-radius: 9px;
+            font-size: 0.96rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+
+        .btn-confirmar:hover {
+            background: #1d4ed8;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.86rem;
+        }
+
+        th, td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            color: #64748b;
+            background: #f8fafc;
+        }
+
+        .estado-pill {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+        }
+
+        .estado-Pendiente { background: #fef3c7; color: #92400e; }
+        .estado-Confirmada { background: #dcfce7; color: #166534; }
+        .estado-Cancelada { background: #fee2e2; color: #991b1b; }
+
+        .btn-mini {
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            padding: 4px 7px;
+            border-radius: 6px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        @media (max-width: 860px) {
+            .grid-turnos {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-header">
+        <a href="{{ url_for('index') }}"><i class="fa-solid fa-arrow-left"></i> Volver a Comercios y {{ t('ver_mapa') if t is defined else 'Mapa' }}</a>
+        <div class="top-header-right">
+            {% if paises_disponibles is defined and region is defined %}
+                <select class="country-select" aria-label="País" onchange="if(this.value) window.location.href='/cambiar-pais/' + this.value;">
+                    {% for cod, info in paises_disponibles.items() %}
+                        <option value="{{ cod }}" {% if region.codigo == cod %}selected{% endif %}>
+                            {{ info.bandera }} {{ info.pais_nombre }} ({{ info.doc_corto }})
+                        </option>
+                    {% endfor %}
+                </select>
+            {% endif %}
+            <a href="{{ url_for('inicio') }}"><i class="fa-solid fa-house"></i> Inicio NoxurMark</a>
+        </div>
+    </header>
+
+    <main class="page-wrap">
+        {% if mensaje_ok %}
+            <div class="alert-ok"><i class="fa-solid fa-circle-check"></i> {{ mensaje_ok }}</div>
+        {% endif %}
+
+        {% if comercio %}
+            <section class="comercio-banner">
+                <div>
+                    <span class="rubro-badge">{{ comercio.rubro }}{% if comercio.subrubro %} · {{ comercio.subrubro }}{% endif %}</span>
+                    <h1><i class="fa-solid fa-store"></i> {{ comercio.nombrecomercial }}</h1>
+                    <small>{{ comercio.direccioncomercial or comercio.direccion }} · {{ region.fiscal_corto if region is defined else 'CUIT' }}: {{ comercio.cuit }}</small>
+                </div>
+                <a href="{{ url_for('index', rubro=comercio.rubro) }}" class="btn-cambiar">
+                    <i class="fa-solid fa-repeat"></i> Cambiar Comercio
+                </a>
+            </section>
+
+            <div class="grid-turnos">
+                <!-- Columna Izquierda: Agendar Cita -->
+                <section class="card-box">
+                    <h2><i class="fa-solid fa-calendar-plus" style="color:#2563eb;"></i> Agendar Cita</h2>
+
+                    <form action="{{ url_for('agendar_turno') }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <input type="hidden" name="cuit_comercio" value="{{ comercio.cuit }}">
+
+                        <div class="field">
+                            <label for="servicio_consulta">Servicio / Consulta</label>
+                            <input type="text" id="servicio_consulta" name="servicio_consulta"
+                                   value="{{ comercio.subrubro or comercio.rubro }}"
+                                   placeholder="Ej: Consulta, Control, Servicio">
+                        </div>
+
+                        <div class="field">
+                            <label for="cliente_dni">{{ region.doc_corto if region is defined else 'DNI' }} del Cliente *</label>
+                            <input type="text" id="cliente_dni" name="cliente_dni" placeholder="{{ t('doc_placeholder') if t is defined else 'Ej: 35123456' }}" required autocomplete="off">
+                            <div id="avisoCliente" class="cliente-aviso"></div>
+                        </div>
+
+                        <div class="two-cols">
+                            <div class="field">
+                                <label for="cliente_nombre">Nombre Cliente *</label>
+                                <input type="text" id="cliente_nombre" name="cliente_nombre" placeholder="Ej: Pérez Laura" required>
+                            </div>
+                            <div class="field">
+                                <label for="cliente_telefono">Teléfono Contacto *</label>
+                                <input type="text" id="cliente_telefono" name="cliente_telefono" placeholder="Ej: 11 1234-5678" required>
+                            </div>
+                        </div>
+
+                        <div class="two-cols">
+                            <div class="field">
+                                <label for="fecha">Fecha *</label>
+                                <input type="date" id="fecha" name="fecha" required>
+                            </div>
+                            <div class="field">
+                                <label for="hora">Hora *</label>
+                                <input type="time" id="hora" name="hora" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-confirmar">
+                            <i class="fa-solid fa-check"></i> Confirmar Reserva
+                        </button>
+                    </form>
+                </section>
+
+                <!-- Columna Derecha: Agenda Activa -->
+                <section class="card-box">
+                    <h2><i class="fa-solid fa-clock" style="color:#2563eb;"></i> Agenda Activa de {{ comercio.nombrecomercial }}</h2>
+
+                    {% if citas %}
+                        <div style="overflow-x:auto;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Fecha / Hora</th>
+                                        <th>Cliente</th>
+                                        <th>Servicio</th>
+                                        <th>Estado</th>
+                                        <th>Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for c in citas %}
+                                        <tr>
+                                            <td>
+                                                <strong>{{ c.fecha }}</strong><br>
+                                                <small>{{ c.hora }} hs</small>
+                                            </td>
+                                            <td>
+                                                <strong>{{ c.cliente_nombre }}</strong><br>
+                                                <small>{{ region.doc_corto if region is defined else 'DNI' }}: {{ c.cliente_dni }} · Tel: {{ c.cliente_telefono }}</small>
+                                            </td>
+                                            <td>{{ c.servicio_consulta }}</td>
+                                            <td><span class="estado-pill estado-{{ c.estado }}">{{ c.estado }}</span></td>
+                                            <td>
+                                                <form action="{{ url_for('cambiar_estado_turno', cita_id=c.id) }}" method="POST" style="display:inline-flex; gap:4px;">
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                                    <button type="submit" name="estado" value="Confirmada" class="btn-mini" title="Confirmar">✓</button>
+                                                    <button type="submit" name="estado" value="Cancelada" class="btn-mini" title="Cancelar">✕</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p style="color:#64748b; font-size:0.92rem;">Todavía no hay turnos registrados para este comercio.</p>
+                    {% endif %}
+                </section>
+            </div>
+        {% else %}
+            <div class="card-box">
+                <p>No se encontró el comercio seleccionado. <a href="{{ url_for('index') }}">Volver a la lista</a>.</p>
+            </div>
+        {% endif %}
+    </main>
+
+    <script>
+        const LABEL_DOC = {{ (region.doc_corto if region is defined else 'DNI') | tojson }};
+        const inputDni = document.getElementById('cliente_dni');
+        const avisoCliente = document.getElementById('avisoCliente');
+        let timerDni;
+
+        if (inputDni) {
+            inputDni.addEventListener('input', () => {
+                clearTimeout(timerDni);
+                timerDni = setTimeout(async () => {
+                    const dni = inputDni.value.trim();
+                    if (dni.length < 6) {
+                        avisoCliente.textContent = '';
+                        return;
+                    }
+                    try {
+                        const res = await fetch(`/api/buscar_cliente?dni=${encodeURIComponent(dni)}`);
+                        const data = await res.json();
+                        if (data.existe && data.cliente) {
+                            const cli = data.cliente;
+                            const nombreCompleto = `${cli.apellidos || ''} ${cli.nombres || ''}`.trim();
+                            if (nombreCompleto) document.getElementById('cliente_nombre').value = nombreCompleto;
+                            if (cli.telefonos) document.getElementById('cliente_telefono').value = cli.telefonos;
+                            avisoCliente.textContent = `✓ Cliente (${LABEL_DOC}) encontrado en base de datos. Datos autocompletados.`;
+                        } else {
+                            avisoCliente.textContent = 'Cliente nuevo: se registrará al confirmar el turno.';
+                        }
+                    } catch (e) {
+                        console.error(e);
+                    }
+                }, 350);
+            });
+        }
+    </script>
+</body>
+</html>

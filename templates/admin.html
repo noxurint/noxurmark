@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="{{ region.lang if region is defined and region.lang else 'es' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Administrador | NoxurMark</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #090714;
+            --bg-panel: #131026;
+            --bg-card: rgba(255, 255, 255, 0.05);
+            --accent-purple: #8b5cf6;
+            --neon-cyan: #22d3ee;
+            --gold: #f59e0b;
+            --blue: #3b82f6;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-subtle: rgba(255, 255, 255, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        html, body {
+            min-height: 100vh;
+            background-color: var(--bg-dark);
+            background-image:
+                radial-gradient(circle at 15% 20%, rgba(139, 92, 246, 0.22), transparent 40%),
+                radial-gradient(circle at 85% 15%, rgba(59, 130, 246, 0.2), transparent 42%);
+            color: var(--text-main);
+            overflow-x: hidden;
+            max-width: 100%;
+        }
+
+        .topbar {
+            background: rgba(9, 7, 20, 0.94);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 14px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 200;
+        }
+
+        .brand {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #ffffff;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand span {
+            color: var(--neon-cyan);
+        }
+
+        .top-right {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .country-select {
+            padding: 6px 9px;
+            border-radius: 8px;
+            border: 1px solid var(--border-subtle);
+            background: #1b1736;
+            color: #f8fafc;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .country-select:focus {
+            border-color: var(--neon-cyan);
+        }
+
+        .badge-admin {
+            background: rgba(245, 158, 11, 0.16);
+            color: #fde68a;
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .btn-nav {
+            color: #e2e8f0;
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border-subtle);
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-nav:hover {
+            border-color: var(--neon-cyan);
+        }
+
+        .btn-logout {
+            background: #dc2626;
+            color: #ffffff;
+            border: none;
+            text-decoration: none;
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .container {
+            max-width: 1320px;
+            margin: 24px auto 60px;
+            padding: 0 18px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .summary-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 16px 18px;
+            min-width: 0;
+        }
+
+        .summary-card strong {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .summary-card span {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .alert-box {
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .alert-ok {
+            background: rgba(22, 163, 74, 0.2);
+            border: 1px solid #4ade80;
+            color: #bbf7d0;
+        }
+
+        .alert-err {
+            background: rgba(220, 38, 38, 0.2);
+            border: 1px solid #f87171;
+            color: #fecaca;
+        }
+
+        .toolbar-panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .tabs-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .tab-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-subtle);
+            color: #cbd5e1;
+            padding: 9px 14px;
+            border-radius: 9px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            min-height: 38px;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--accent-purple), #4f46e5);
+            color: #ffffff;
+            border-color: var(--neon-cyan);
+        }
+
+        .search-box {
+            display: flex;
+            gap: 8px;
+            min-width: 220px;
+            flex: 1;
+            max-width: 380px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 9px 12px;
+            border-radius: 9px;
+            border: 1px solid var(--border-subtle);
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+            font-size: 0.9rem;
+            outline: none;
+            min-width: 0;
+            width: 100%;
+        }
+
+        .search-box input:focus {
+            border-color: var(--neon-cyan);
+        }
+
+        .panel-section {
+            display: none;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 20px;
+            min-width: 0;
+        }
+
+        .panel-section.active {
+            display: block;
+        }
+
+        .panel-section h2 {
+            font-size: 1.2rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .panel-section p.sub {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.84rem;
+        }
+
+        th, td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-subtle);
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--neon-cyan);
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .plan-badge {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 5px;
+            text-transform: uppercase;
+        }
+
+        .plan-badge.premium { background: var(--gold); color: #090714; }
+        .plan-badge.destacado { background: var(--blue); color: #ffffff; }
+        .plan-badge.standar { background: #475569; color: #f8fafc; }
+
+        .plan-form {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .plan-form select {
+            padding: 6px 8px;
+            border-radius: 7px;
+            border: 1px solid var(--border-subtle);
+            background: #1b1736;
+            color: #ffffff;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .btn-plan-save {
+            background: #16a34a;
+            color: #ffffff;
+            border: none;
+            padding: 6px 11px;
+            border-radius: 7px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            min-height: 34px;
+        }
+
+        .btn-plan-save:hover {
+            background: #15803d;
+        }
+
+        /* Publicidad en Portada */
+        .pub-create-box {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+            min-width: 0;
+        }
+
+        .pub-create-box h3 {
+            font-size: 1rem;
+            color: #fde68a;
+            margin-bottom: 12px;
+        }
+
+        .pub-form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .pub-field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            min-width: 0;
+        }
+
+        .pub-field.span-2 {
+            grid-column: span 2;
+        }
+
+        .pub-field.span-3 {
+            grid-column: 1 / -1;
+        }
+
+        .pub-field label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #cbd5e1;
+        }
+
+        .pub-field input,
+        .pub-field select,
+        .pub-field textarea {
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-subtle);
+            background: #1b1736;
+            color: #ffffff;
+            font-size: 0.85rem;
+            outline: none;
+            font-family: inherit;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+        }
+
+        .pub-field textarea {
+            min-height: 58px;
+            resize: vertical;
+        }
+
+        .pub-field input:focus,
+        .pub-field select:focus,
+        .pub-field textarea:focus {
+            border-color: var(--neon-cyan);
+        }
+
+        .pub-thumb {
+            width: 88px;
+            height: 56px;
+            object-fit: cover;
+            border-radius: 7px;
+            border: 1px solid var(--border-subtle);
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .btn-mini {
+            border: none;
+            padding: 6px 9px;
+            border-radius: 6px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            color: #fff;
+            min-height: 32px;
+        }
+
+        .btn-mini.warn { background: #d97706; }
+        .btn-mini.danger { background: #dc2626; }
+        .btn-mini.ok { background: #16a34a; }
+
+        @media (max-width: 960px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .pub-form-grid {
+                grid-template-columns: 1fr;
+            }
+            .pub-field.span-2, .pub-field.span-3 {
+                grid-column: auto;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .topbar {
+                padding: 12px 14px;
+            }
+            .brand {
+                font-size: 1.18rem;
+            }
+            .top-right {
+                gap: 6px;
+            }
+            .badge-admin,
+            .btn-nav,
+            .btn-logout {
+                font-size: 0.76rem;
+                padding: 6px 9px;
+            }
+            .container {
+                margin: 14px auto 40px;
+                padding: 0 12px;
+            }
+            .summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+            .summary-card {
+                padding: 12px 14px;
+            }
+            .summary-card strong {
+                font-size: 1.25rem;
+            }
+            .toolbar-panel,
+            .panel-section,
+            .pub-create-box {
+                padding: 14px;
+            }
+            .tabs-row {
+                gap: 6px;
+                width: 100%;
+            }
+            .tab-btn {
+                flex: 1 1 calc(50% - 6px);
+                justify-content: center;
+                padding: 8px 10px;
+                font-size: 0.78rem;
+            }
+            .search-box {
+                max-width: 100%;
+                width: 100%;
+            }
+            .search-box input,
+            .pub-field input,
+            .pub-field select,
+            .pub-field textarea {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="topbar">
+        <a href="{{ url_for('inicio') }}" class="brand">
+            <i class="fa-solid fa-shield-halved" style="color:var(--gold);"></i>
+            Noxur<span>Mark</span> · Admin
+        </a>
+
+        <div class="top-right">
+            {% if paises_disponibles is defined and region is defined %}
+                <select class="country-select" aria-label="País" onchange="if(this.value) window.location.href='/cambiar-pais/' + this.value;">
+                    {% for cod, info in paises_disponibles.items() %}
+                        <option value="{{ cod }}" {% if region.codigo == cod %}selected{% endif %}>
+                            {{ info.bandera }} {{ info.pais_nombre }} ({{ info.doc_corto }})
+                        </option>
+                    {% endfor %}
+                </select>
+            {% endif %}
+            <span class="badge-admin"><i class="fa-solid fa-user-shield"></i> {{ usuario_sesion }}</span>
+            <a href="{{ url_for('inicio') }}" class="btn-nav"><i class="fa-solid fa-house"></i> Inicio</a>
+            <a href="{{ url_for('index') }}" class="btn-nav"><i class="fa-solid fa-map-location-dot"></i> {{ t('ver_mapa') if t is defined else 'Mapa' }}</a>
+            <a href="{{ url_for('cerrar_sesion') }}" class="btn-logout"><i class="fa-solid fa-right-from-bracket"></i> {{ t('cerrar_sesion') if t is defined else 'Salir' }}</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="summary-grid">
+            <div class="summary-card">
+                <strong>{{ comercios|length }}</strong>
+                <span>Comercios Registrados</span>
+            </div>
+            <div class="summary-card">
+                <strong>{{ representantes|length }}</strong>
+                <span>Representantes Cargados</span>
+            </div>
+            <div class="summary-card">
+                <strong>{{ clientes|length }}</strong>
+                <span>Clientes de Turnos</span>
+            </div>
+            <div class="summary-card">
+                <strong>{{ publicidades|length }}</strong>
+                <span>Placas Portada</span>
+            </div>
+            <div class="summary-card">
+                <strong>{{ usuarios_publicos|length if usuarios_publicos is defined else 0 }}</strong>
+                <span>Usuarios Comunidad</span>
+            </div>
+        </div>
+
+        {% if mensaje %}
+            <div class="alert-box alert-ok"><i class="fa-solid fa-circle-check"></i> {{ mensaje }}</div>
+        {% endif %}
+        {% if error %}
+            <div class="alert-box alert-err"><i class="fa-solid fa-triangle-exclamation"></i> {{ error }}</div>
+        {% endif %}
+
+        <div class="toolbar-panel">
+            <div class="tabs-row" role="tablist">
+                <button type="button" class="tab-btn {% if solapa_admin not in ('representantes', 'clientes', 'publicidades', 'comunidad', 'pagos') %}active{% endif %}" id="btnTabComercios" onclick="cambiarTabAdmin('comercios')">
+                    <i class="fa-solid fa-store"></i> Comercios ({{ comercios|length }})
+                </button>
+                <button type="button" class="tab-btn {% if solapa_admin == 'representantes' %}active{% endif %}" id="btnTabRepresentantes" onclick="cambiarTabAdmin('representantes')">
+                    <i class="fa-solid fa-user-tie"></i> Representantes ({{ representantes|length }})
+                </button>
+                <button type="button" class="tab-btn {% if solapa_admin == 'clientes' %}active{% endif %}" id="btnTabClientes" onclick="cambiarTabAdmin('clientes')">
+                    <i class="fa-solid fa-users"></i> Clientes ({{ clientes|length }})
+                </button>
+                <button type="button" class="tab-btn {% if solapa_admin == 'publicidades' %}active{% endif %}" id="btnTabPublicidades" onclick="cambiarTabAdmin('publicidades')">
+                    <i class="fa-solid fa-bullhorn"></i> Publicidad Portada ({{ publicidades|length }})
+                </button>
+                <button type="button" class="tab-btn {% if solapa_admin == 'comunidad' %}active{% endif %}" id="btnTabComunidad" onclick="cambiarTabAdmin('comunidad')">
+                    <i class="fa-solid fa-comments"></i> Comunidad ({{ usuarios_publicos|length if usuarios_publicos is defined else 0 }})
+                </button>
+                <button type="button" class="tab-btn {% if solapa_admin == 'pagos' %}active{% endif %}" id="btnTabPagos" onclick="cambiarTabAdmin('pagos')">
+                    <i class="fa-brands fa-paypal"></i> Pagos PayPal ({{ pagos_publicidad|length if pagos_publicidad is defined else 0 }})
+                </button>
+            </div>
+
+            <div class="search-box">
+                <input type="text" id="buscadorAdmin" placeholder="Filtrar por {{ region.fiscal_corto if region is defined else 'CUIT' }}, {{ region.doc_corto if region is defined else 'DNI' }}, nombre, rubro, correo..." value="{{ filtro_cuit }}">
+            </div>
+        </div>
+
+        <!-- 1. COMERCIOS (Consulta completa + cambio de clasificación) -->
+        <section class="panel-section {% if solapa_admin not in ('representantes', 'clientes', 'publicidades', 'comunidad', 'pagos') %}active{% endif %}" id="secComercios">
+            <h2>Comercios Registrados — Clasificación de Publicidad</h2>
+            <p class="sub">Vista de consulta completa. Solo podés modificar la clasificación entre <strong>Standar</strong>, <strong>Destacado</strong> y <strong>Premium</strong>.</p>
+
+            <div class="table-wrap">
+                <table id="tablaAdminComercios">
+                    <thead>
+                        <tr>
+                            <th>{{ region.fiscal_corto if region is defined else 'CUIT' }}</th>
+                            <th>Comercio / Razón Social</th>
+                            <th>Rubro / Subrubro</th>
+                            <th>Dirección y Horario</th>
+                            <th>Contacto</th>
+                            <th>Métricas</th>
+                            <th>Plan Actual</th>
+                            <th>Cambiar Plan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for com in comercios %}
+                            {% set p_norm = (com.plan_publicidad or 'standar')|trim|lower %}
+                            {% set p_clase = 'premium' if p_norm == 'premium' else ('destacado' if p_norm == 'destacado' else 'standar') %}
+                            <tr class="fila-filtrable">
+                                <td><strong>{{ com.cuit }}</strong></td>
+                                <td>
+                                    <strong>{{ com.nombrecomercial }}</strong><br>
+                                    <span style="color:var(--text-muted); font-size:0.78rem;">{{ com.razonsocial }}</span>
+                                    {% if com.resumen_oferta %}
+                                        <div style="color:#cbd5e1; font-size:0.76rem; margin-top:4px;">{{ com.resumen_oferta }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ com.rubro or 'General' }}
+                                    {% if com.subrubro %}<br><span style="color:var(--neon-cyan); font-size:0.78rem;">{{ com.subrubro }}</span>{% endif %}
+                                </td>
+                                <td>
+                                    {{ com.direccioncomercial or com.direccion or '-' }}
+                                    {% if com.entrecalle1 or com.entrecalle2 %}
+                                        <br><span style="color:var(--text-muted); font-size:0.74rem;">Entre {{ com.entrecalle1 or '-' }} y {{ com.entrecalle2 or '-' }}</span>
+                                    {% endif %}
+                                    <br><span style="color:#cbd5e1; font-size:0.76rem;"><i class="fa-regular fa-clock"></i> {{ com.dias_atencion or 'Lun a Sáb' }} · {{ com.horario_apertura or '09:00' }} - {{ com.horario_cierre or '19:00' }}</span>
+                                </td>
+                                <td style="font-size:0.78rem;">
+                                    {% if com.telefonos or com.celular %}<div>Tel: {{ com.telefonos }} {{ com.celular }}</div>{% endif %}
+                                    {% if com.whatsapp %}<div>WSP: {{ com.whatsapp }}</div>{% endif %}
+                                    {% if com.mail %}<div>{{ com.mail }}</div>{% endif %}
+                                    {% if com.paginaweb %}<div><a href="{{ com.paginaweb }}" target="_blank" rel="noopener" style="color:var(--neon-cyan);">Web</a></div>{% endif %}
+                                </td>
+                                <td style="font-size:0.78rem; white-space:nowrap;">
+                                    <div><i class="fa-regular fa-eye"></i> {{ com.visitas or 0 }} visitas</div>
+                                    <div>👍 {{ com.reaccion_me_gusta or 0 }} · ❤️ {{ com.reaccion_me_encanta or 0 }} · 👎 {{ com.reaccion_no_me_gusta or 0 }}</div>
+                                    {% if (com.recomendado or 0) == 1 %}
+                                        <div style="color:#67e8f9; font-weight:700;">Recomendado</div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="plan-badge {{ p_clase }}">{{ p_clase|upper }}</span>
+                                    <div style="color:var(--text-muted); font-size:0.74rem; margin-top:4px;">Estado: {{ com.estado_plan or 'activo' }}</div>
+                                </td>
+                                <td>
+                                    <form method="POST" action="{{ url_for('admin_panel') }}" class="plan-form">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                        <input type="hidden" name="accion_admin" value="cambiar_plan">
+                                        <input type="hidden" name="cuit_comercio" value="{{ com.cuit }}">
+                                        <select name="plan_publicidad" aria-label="Plan de {{ com.nombrecomercial }}">
+                                            <option value="standar" {% if p_clase == 'standar' %}selected{% endif %}>Standar</option>
+                                            <option value="destacado" {% if p_clase == 'destacado' %}selected{% endif %}>Destacado</option>
+                                            <option value="premium" {% if p_clase == 'premium' %}selected{% endif %}>Premium</option>
+                                        </select>
+                                        <button type="submit" class="btn-plan-save">{{ t('guardar') if t is defined else 'Guardar' }}</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 2. REPRESENTANTES (Solo consulta) -->
+        <section class="panel-section {% if solapa_admin == 'representantes' %}active{% endif %}" id="secRepresentantes">
+            <h2>Representantes de Comercios</h2>
+            <p class="sub">Vista de consulta de todos los representantes registrados.</p>
+
+            <div class="table-wrap">
+                <table id="tablaAdminRepresentantes">
+                    <thead>
+                        <tr>
+                            <th>{{ region.fiscal_corto if region is defined else 'CUIT' }} Comercio</th>
+                            <th>Comercio Vinculado</th>
+                            <th>{{ region.doc_corto if region is defined else 'DNI' }}</th>
+                            <th>Apellidos y Nombres</th>
+                            <th>Teléfono</th>
+                            <th>Correo</th>
+                            <th>Dirección Particular</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rep in representantes %}
+                            <tr class="fila-filtrable">
+                                <td><strong>{{ rep.comercio_cuit }}</strong></td>
+                                <td>{{ rep.nombrecomercial or '-' }}</td>
+                                <td><strong>{{ rep.dni }}</strong></td>
+                                <td>{{ rep.apellidos }}, {{ rep.nombres }}</td>
+                                <td>{{ rep.telefono or '-' }}</td>
+                                <td>{{ rep.mail or '-' }}</td>
+                                <td>{{ rep.direccion or '-' }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 3. CLIENTES (Solo consulta) -->
+        <section class="panel-section {% if solapa_admin == 'clientes' %}active{% endif %}" id="secClientes">
+            <h2>Clientes Registrados en Comercios</h2>
+            <p class="sub">Vista de consulta de todos los clientes cargados en el sistema.</p>
+
+            <div class="table-wrap">
+                <table id="tablaAdminClientes">
+                    <thead>
+                        <tr>
+                            <th>{{ region.fiscal_corto if region is defined else 'CUIT' }} Vinculado</th>
+                            <th>Comercio</th>
+                            <th>{{ region.doc_corto if region is defined else 'DNI' }}</th>
+                            <th>Apellidos y Nombres</th>
+                            <th>Teléfonos</th>
+                            <th>Correo</th>
+                            <th>Dirección</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cli in clientes %}
+                            <tr class="fila-filtrable">
+                                <td>{{ cli.cuit or '-' }}</td>
+                                <td>{{ cli.nombrecomercial or '-' }}</td>
+                                <td><strong>{{ cli.dni }}</strong></td>
+                                <td>{{ cli.apellidos }}, {{ cli.nombres }}</td>
+                                <td>{{ cli.telefonos or '-' }}</td>
+                                <td>{{ cli.mail or '-' }}</td>
+                                <td>{{ cli.direccion or '-' }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 4. PUBLICIDAD DE TEMPORADA Y COMERCIOS EN PORTADA -->
+        <section class="panel-section {% if solapa_admin == 'publicidades' %}active{% endif %}" id="secPublicidades">
+            <h2>Publicidad de Temporada y Destacados en Portada</h2>
+            <p class="sub">Administrá el fondo principal de inicio (carrusel de imágenes o video por temporada) y las placas de portada con hasta <strong>10 fotos</strong> y <strong>2 videos</strong>.</p>
+
+            <div class="pub-create-box" style="border-color: rgba(34, 211, 238, 0.45);">
+                <h3><i class="fa-solid fa-panorama" style="color:var(--neon-cyan);"></i> Fondo Principal del Inicio (Carrusel de Imágenes o Video por Temporada)</h3>
+                <form method="POST" action="{{ url_for('admin_panel') }}" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="accion_admin" value="guardar_hero">
+                    <div class="pub-form-grid">
+                        <div class="pub-field">
+                            <label for="heroTipo">Tipo de Fondo Activo</label>
+                            <select id="heroTipo" name="hero_tipo">
+                                <option value="imagen" {% if hero_config is defined and hero_config.tipo == 'imagen' %}selected{% endif %}>Carrusel de Imágenes de Temporada</option>
+                                <option value="video" {% if hero_config is defined and hero_config.tipo == 'video' %}selected{% endif %}>Video de Temporada</option>
+                            </select>
+                        </div>
+
+                        <div class="pub-field">
+                            <label for="heroTemporada">Temporada / Campaña</label>
+                            <input type="text" id="heroTemporada" name="hero_temporada" value="{{ hero_config.temporada if hero_config is defined else 'Navidad' }}" placeholder="Ej: Navidad, Verano, Vuelta a Clases">
+                        </div>
+
+                        <div class="pub-field">
+                            <label for="heroIntervalo">Rotación cada (segundos)</label>
+                            <input type="number" id="heroIntervalo" name="hero_intervalo" min="2" max="60" value="{{ hero_config.intervalo_seg if hero_config is defined and hero_config.intervalo_seg else 6 }}">
+                        </div>
+
+                        <div class="pub-field span-2">
+                            <label for="heroImagenUrl">URLs de Imágenes de Fondo (varias separadas por coma o salto de línea)</label>
+                            <textarea id="heroImagenUrl" name="hero_imagen_url" placeholder="https://.../foto1.jpg, https://.../foto2.jpg o /static/uploads/...">{{ hero_config.imagen_url if hero_config is defined else '' }}</textarea>
+                        </div>
+
+                        <div class="pub-field">
+                            <label for="heroImagenArchivo">Subir Imágenes desde PC (múltiples)</label>
+                            <input type="file" id="heroImagenArchivo" name="hero_imagen_archivo" accept="image/*" multiple>
+                        </div>
+
+                        <div class="pub-field span-2">
+                            <label for="heroVideoUrl">URL de Video de Fondo (MP4/WebM o YouTube)</label>
+                            <input type="text" id="heroVideoUrl" name="hero_video_url" value="{{ hero_config.video_url if hero_config is defined else '' }}" placeholder="https://www.youtube.com/watch?v=... o /static/uploads/...">
+                        </div>
+
+                        <div class="pub-field">
+                            <label for="heroVideoArchivo">Subir Video desde PC</label>
+                            <input type="file" id="heroVideoArchivo" name="hero_video_archivo" accept="video/mp4,video/webm,video/ogg,video/quicktime">
+                        </div>
+                    </div>
+
+                    <div style="margin-top:14px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+                        <div style="font-size:0.8rem; color:#fde68a; font-weight:700;">
+                            Activo: {{ (hero_config.tipo if hero_config is defined else 'imagen')|upper }} · {{ (hero_config.imagenes|length if hero_config is defined and hero_config.imagenes else 1) }} foto(s) · {{ hero_config.intervalo_seg if hero_config is defined and hero_config.intervalo_seg else 6 }}s
+                        </div>
+                        <button type="submit" class="btn-plan-save" style="padding:9px 18px; font-size:0.86rem;">
+                            <i class="fa-solid fa-floppy-disk"></i> {{ t('guardar') if t is defined else 'Guardar' }} Fondo de Inicio
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="pub-create-box">
+                <h3><i class="fa-solid fa-plus-circle"></i> Nueva Placa Publicitaria para Portada</h3>
+                <form method="POST" action="{{ url_for('admin_panel') }}" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="accion_admin" value="crear_publicidad">
+                    <div class="pub-form-grid">
+                        <div class="pub-field">
+                            <label for="pubComercio">Comercio Asociado (opcional)</label>
+                            <select id="pubComercio" name="cuit_comercio" onchange="autocompletarDesdeComercio(this)">
+                                <option value="">-- Campaña general de temporada --</option>
+                                {% for com in comercios %}
+                                    <option
+                                        value="{{ com.cuit }}"
+                                        data-nombre="{{ com.nombrecomercial }}"
+                                        data-resumen="{{ com.resumen_oferta or '' }}"
+                                        data-foto="{{ com.foto_url or '' }}"
+                                        data-video="{{ com.video_url or '' }}"
+                                    >
+                                        {{ com.nombrecomercial }} ({{ com.cuit }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="pub-field">
+                            <label for="pubTemporada">Temporada / Etiqueta</label>
+                            <input type="text" id="pubTemporada" name="temporada" value="Navidad" placeholder="Ej: Navidad, Reyes, Verano">
+                        </div>
+
+                        <div class="pub-field">
+                            <label for="pubOrden">Orden de aparición</label>
+                            <input type="number" id="pubOrden" name="orden" value="{{ (publicidades|length) + 1 }}" min="1">
+                        </div>
+
+                        <div class="pub-field span-2">
+                            <label for="pubTitulo">Título de la Placa *</label>
+                            <input type="text" id="pubTitulo" name="titulo" required placeholder="Ej: Especial Navidad en NoxurMark">
+                        </div>
+
+                        <div class="pub-field">
+                            <label for="pubEnlace">Enlace al hacer clic ("Ir al Mapa")</label>
+                            <input type="text" id="pubEnlace" name="enlace_url" value="/comercios" placeholder="/comercios o /comercios?q=...">
+                        </div>
+
+                        <div class="pub-field span-3">
+                            <label for="pubSubtitulo">Descripción / Subtítulo</label>
+                            <input type="text" id="pubSubtitulo" name="subtitulo" placeholder="Breve descripción de la promoción o servicio...">
+                        </div>
+
+                        <div class="pub-field span-2">
+                            <label for="pubImagenUrl">URLs de Imágenes (hasta 10, separadas por coma o salto de línea)</label>
+                            <textarea id="pubImagenUrl" name="imagen_url" placeholder="https://.../foto1.jpg, https://.../foto2.jpg o /static/uploads/..."></textarea>
+                        </div>
+
+                        <div class="pub-field">
+                            <label for="pubImagenArchivo">Subir Fotos desde PC (múltiples)</label>
+                            <input type="file" id="pubImagenArchivo" name="imagen_archivo" accept="image/*" multiple>
+                        </div>
+
+                        <div class="pub-field span-2">
+                            <label for="pubVideoUrl">URLs de Videos (hasta 2, separadas por coma o salto de línea)</label>
+                            <textarea id="pubVideoUrl" name="video_url" placeholder="https://www.youtube.com/watch?v=... o /static/uploads/video1.mp4"></textarea>
+                        </div>
+
+                        <div class="pub-field">
+                            <label for="pubVideoArchivo">Subir Videos desde PC (hasta 2)</label>
+                            <input type="file" id="pubVideoArchivo" name="video_archivo" accept="video/mp4,video/webm,video/ogg,video/quicktime" multiple>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:14px; display:flex; justify-content:flex-end;">
+                        <button type="submit" class="btn-plan-save" style="padding:9px 18px; font-size:0.86rem;">
+                            <i class="fa-solid fa-plus"></i> Agregar a Portada
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Orden / Temporada</th>
+                            <th>Fotos (hasta 10)</th>
+                            <th>Videos (hasta 2)</th>
+                            <th>Título, Subtítulo y Enlace</th>
+                            <th>Comercio Vinculado</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pub in publicidades %}
+                            {% set imgs_lista = (pub.imagen_url or '').replace('\n', ',').split(',') %}
+                            {% set portada_img = '' %}
+                            {% for im in imgs_lista %}
+                                {% if im.strip() and not portada_img %}
+                                    {% set portada_img = im.strip() %}
+                                {% endif %}
+                            {% endfor %}
+                            <tr class="fila-filtrable">
+                                <td style="width:150px;">
+                                    <form method="POST" action="{{ url_for('admin_panel') }}" enctype="multipart/form-data" id="formEditPub{{ pub.id }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                        <input type="hidden" name="accion_admin" value="editar_publicidad">
+                                        <input type="hidden" name="pub_id" value="{{ pub.id }}">
+                                        <div style="margin-bottom:6px;">
+                                            <label style="font-size:0.72rem; color:var(--text-muted); display:block;">Orden</label>
+                                            <input type="number" name="orden" value="{{ pub.orden or 1 }}" min="1" style="width:72px; padding:5px; border-radius:6px; border:1px solid var(--border-subtle); background:#1b1736; color:#fff;">
+                                        </div>
+                                        <div>
+                                            <label style="font-size:0.72rem; color:var(--text-muted); display:block;">Temporada</label>
+                                            <input type="text" name="temporada" value="{{ pub.temporada or 'Navidad' }}" style="width:128px; padding:5px; border-radius:6px; border:1px solid var(--border-subtle); background:#1b1736; color:#fff;">
+                                        </div>
+                                </td>
+                                <td style="width:185px;">
+                                    {% if portada_img %}
+                                        <img src="{{ portada_img }}" alt="{{ pub.titulo }}" class="pub-thumb">
+                                    {% endif %}
+                                    <textarea name="imagen_url" placeholder="URLs fotos (máx 10)" style="width:170px; min-height:52px; padding:5px; border-radius:6px; border:1px solid var(--border-subtle); background:#1b1736; color:#fff; font-size:0.74rem; margin-bottom:4px; display:block;">{{ pub.imagen_url or '' }}</textarea>
+                                    <input type="file" name="imagen_archivo" accept="image/*" multiple style="width:170px; font-size:0.72rem; color:#cbd5e1; display:block;">
+                                </td>
+                                <td style="width:185px;">
+                                    <textarea name="video_url" placeholder="URLs videos (máx 2)" style="width:170px; min-height:52px; padding:5px; border-radius:6px; border:1px solid var(--border-subtle); background:#1b1736; color:#fde68a; font-size:0.74rem; margin-bottom:4px; display:block;">{{ pub.video_url if 'video_url' in pub.keys() and pub.video_url else '' }}</textarea>
+                                    <input type="file" name="video_archivo" accept="video/mp4,video/webm,video/ogg,video/quicktime" multiple style="width:170px; font-size:0.72rem; color:#cbd5e1; display:block;">
+                                </td>
+                                <td>
+                                    <input type="text" name="titulo" value="{{ pub.titulo }}" required style="width:100%; padding:6px 8px; border-radius:6px; border:1px solid var(--border-subtle); background:#1b1736; color:#fff; font-weight:700; margin-bottom:6px; display:block;">
+                                    <input type="text" name="subtitulo" value="{{ pub.subtitulo or '' }}" placeholder="Subtítulo" style="width:100%; padding:6px 8px; border-radius:6px; border:1px solid var(--border-subtle); background:#1b1736; color:#e2e8f0; margin-bottom:6px; display:block;">
+                                    <input type="text" name="enlace_url" value="{{ pub.enlace_url or '/comercios' }}" placeholder="Enlace" style="width:100%; padding:5px 8px; border-radius:6px; border:1px solid var(--border-subtle); background:#1b1736; color:#22d3ee; font-size:0.78rem; display:block;">
+                                </td>
+                                <td style="width:175px;">
+                                    <select name="cuit_comercio" style="width:100%; padding:6px; border-radius:6px; border:1px solid var(--border-subtle); background:#1b1736; color:#fff; font-size:0.78rem;">
+                                        <option value="">General (sin comercio)</option>
+                                        {% for com in comercios %}
+                                            <option value="{{ com.cuit }}" {% if pub.cuit_comercio == com.cuit %}selected{% endif %}>
+                                                {{ com.nombrecomercial }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                    </form>
+                                </td>
+                                <td style="white-space:nowrap;">
+                                    {% if (pub.activa or 0) == 1 %}
+                                        <span class="plan-badge premium">ACTIVA</span>
+                                    {% else %}
+                                        <span class="plan-badge standar">PAUSADA</span>
+                                    {% endif %}
+                                </td>
+                                <td style="white-space:nowrap;">
+                                    <div style="display:flex; flex-direction:column; gap:6px;">
+                                        <button type="submit" form="formEditPub{{ pub.id }}" class="btn-mini ok">
+                                            <i class="fa-solid fa-floppy-disk"></i> {{ t('guardar') if t is defined else 'Guardar' }}
+                                        </button>
+
+                                        <form method="POST" action="{{ url_for('admin_panel') }}">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                            <input type="hidden" name="accion_admin" value="toggle_publicidad">
+                                            <input type="hidden" name="pub_id" value="{{ pub.id }}">
+                                            <button type="submit" class="btn-mini warn" style="width:100%;">
+                                                {% if (pub.activa or 0) == 1 %}Pausar{% else %}Activar{% endif %}
+                                            </button>
+                                        </form>
+
+                                        <form method="POST" action="{{ url_for('admin_panel') }}" onsubmit="return confirm('¿Eliminar esta placa publicitaria?');">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                            <input type="hidden" name="accion_admin" value="eliminar_publicidad">
+                                            <input type="hidden" name="pub_id" value="{{ pub.id }}">
+                                            <button type="submit" class="btn-mini danger" style="width:100%;">
+                                                {{ t('eliminar') if t is defined else 'Eliminar' }}
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 5. USUARIOS PÚBLICOS Y COMENTARIOS -->
+        <section class="panel-section {% if solapa_admin == 'comunidad' %}active{% endif %}" id="secComunidad">
+            <h2>Usuarios Registrados en Portada (usuarios_publicos)</h2>
+            <p class="sub">Usuarios creados desde las promociones de portada para dar Likes y publicar comentarios.</p>
+
+            <div class="table-wrap" style="margin-bottom:26px;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>{{ region.doc_corto if region is defined else 'DNI' }}</th>
+                            <th>Nombre y Apellido</th>
+                            <th>Correo</th>
+                            <th>Teléfono</th>
+                            <th>Fecha Registro</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in (usuarios_publicos if usuarios_publicos is defined else []) %}
+                            <tr class="fila-filtrable">
+                                <td>{{ u.id }}</td>
+                                <td><strong>{{ u.dni }}</strong></td>
+                                <td>{{ u.nombre }} {{ u.apellido }}</td>
+                                <td>{{ u.mail }}</td>
+                                <td>{{ u.telefono or '-' }}</td>
+                                <td>{{ u.fecha_fmt or '-' }}</td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="6" style="text-align:center; color:var(--text-muted); padding:16px;">
+                                    Aún no hay usuarios públicos registrados.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <h2>Comentarios en Publicidades de Portada</h2>
+            <p class="sub">Podés ocultar o eliminar comentarios publicados por los usuarios.</p>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Publicidad / Comercio</th>
+                            <th>Autor ({{ region.doc_corto if region is defined else 'DNI' }})</th>
+                            <th>Comentario</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in (comentarios_portada if comentarios_portada is defined else []) %}
+                            <tr class="fila-filtrable">
+                                <td style="white-space:nowrap;">{{ c.fecha_fmt or '-' }}</td>
+                                <td>
+                                    <strong>{{ c.publicidad_titulo or 'Placa #' ~ c.publicidad_id }}</strong>
+                                    {% if c.cuit_comercio %}<br><span style="color:var(--text-muted); font-size:0.75rem;">{{ region.fiscal_corto if region is defined else 'CUIT' }}: {{ c.cuit_comercio }}</span>{% endif %}
+                                </td>
+                                <td>
+                                    <strong>{{ c.autor_nombre }}</strong>
+                                    {% if c.autor_dni %}<br><span style="color:var(--text-muted); font-size:0.75rem;">{{ region.doc_corto if region is defined else 'DNI' }}: {{ c.autor_dni }}</span>{% endif %}
+                                </td>
+                                <td style="max-width:420px;">{{ c.comentario }}</td>
+                                <td>
+                                    {% if (c.visible or 0) == 1 %}
+                                        <span class="plan-badge premium">VISIBLE</span>
+                                    {% else %}
+                                        <span class="plan-badge standar">OCULTO</span>
+                                    {% endif %}
+                                </td>
+                                <td style="white-space:nowrap;">
+                                    <div style="display:flex; gap:6px;">
+                                        <form method="POST" action="{{ url_for('admin_panel') }}">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                            <input type="hidden" name="accion_admin" value="toggle_comentario">
+                                            <input type="hidden" name="comentario_id" value="{{ c.id }}">
+                                            <button type="submit" class="btn-mini warn">
+                                                {% if (c.visible or 0) == 1 %}Ocultar{% else %}Mostrar{% endif %}
+                                            </button>
+                                        </form>
+                                        <form method="POST" action="{{ url_for('admin_panel') }}" onsubmit="return confirm('¿Eliminar este comentario?');">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                            <input type="hidden" name="accion_admin" value="eliminar_comentario">
+                                            <input type="hidden" name="comentario_id" value="{{ c.id }}">
+                                            <button type="submit" class="btn-mini danger">{{ t('eliminar') if t is defined else 'Eliminar' }}</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="6" style="text-align:center; color:var(--text-muted); padding:16px;">
+                                    Aún no hay comentarios publicados.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 6. PAGOS PAYPAL -->
+        <section class="panel-section {% if solapa_admin == 'pagos' %}active{% endif %}" id="secPagos">
+            <h2>Historial de Pagos por Clasificación (PayPal)</h2>
+            <p class="sub">Registro de órdenes y pagos procesados para ascender o renovar planes Destacado y Premium.</p>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>{{ region.fiscal_corto if region is defined else 'CUIT' }} / Comercio</th>
+                            <th>Plan</th>
+                            <th>Monto</th>
+                            <th>Orden PayPal</th>
+                            <th>Pagador</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pg in (pagos_publicidad if pagos_publicidad is defined else []) %}
+                            <tr class="fila-filtrable">
+                                <td style="white-space:nowrap;">{{ pg.fecha_fmt or '-' }}</td>
+                                <td>
+                                    <strong>{{ pg.cuit_comercio }}</strong><br>
+                                    <span style="color:var(--text-muted); font-size:0.78rem;">{{ pg.nombrecomercial or '-' }}</span>
+                                </td>
+                                <td><span class="plan-badge {{ (pg.plan_solicitado or 'destacado')|lower }}">{{ (pg.plan_solicitado or '')|upper }}</span></td>
+                                <td><strong>${{ pg.monto }} {{ pg.moneda }}</strong></td>
+                                <td style="font-family:monospace; font-size:0.78rem; color:var(--neon-cyan);">{{ pg.paypal_order_id }}</td>
+                                <td>{{ pg.payer_email or '-' }}</td>
+                                <td><span class="plan-badge premium">{{ pg.estado_pago }}</span></td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="7" style="text-align:center; color:var(--text-muted); padding:16px;">
+                                    Aún no se registraron pagos de PayPal.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        function cambiarTabAdmin(tab) {
+            const mapa = {
+                comercios: { btn: 'btnTabComercios', sec: 'secComercios' },
+                representantes: { btn: 'btnTabRepresentantes', sec: 'secRepresentantes' },
+                clientes: { btn: 'btnTabClientes', sec: 'secClientes' },
+                publicidades: { btn: 'btnTabPublicidades', sec: 'secPublicidades' },
+                comunidad: { btn: 'btnTabComunidad', sec: 'secComunidad' },
+                pagos: { btn: 'btnTabPagos', sec: 'secPagos' }
+            };
+
+            Object.values(mapa).forEach(({ btn, sec }) => {
+                document.getElementById(btn).classList.remove('active');
+                document.getElementById(sec).classList.remove('active');
+            });
+
+            const actual = mapa[tab] || mapa.comercios;
+            document.getElementById(actual.btn).classList.add('active');
+            document.getElementById(actual.sec).classList.add('active');
+        }
+
+        function autocompletarDesdeComercio(selectEl) {
+            const opt = selectEl.options[selectEl.selectedIndex];
+            if (!opt || !opt.value) return;
+
+            const nombre = opt.dataset.nombre || '';
+            const resumen = opt.dataset.resumen || '';
+            const foto = (opt.dataset.foto || '').trim();
+            const video = (opt.dataset.video || '').trim();
+
+            const tituloInput = document.getElementById('pubTitulo');
+            const subtituloInput = document.getElementById('pubSubtitulo');
+            const enlaceInput = document.getElementById('pubEnlace');
+            const imgInput = document.getElementById('pubImagenUrl');
+            const vidInput = document.getElementById('pubVideoUrl');
+
+            if (nombre && !tituloInput.value.trim()) {
+                tituloInput.value = nombre;
+            }
+            if (resumen && !subtituloInput.value.trim()) {
+                subtituloInput.value = resumen;
+            }
+            if (nombre) {
+                enlaceInput.value = `/comercios?q=${encodeURIComponent(nombre)}`;
+            }
+            if (foto && !imgInput.value.trim()) {
+                imgInput.value = foto;
+            }
+            if (video && /^(https?:\/\/|\/static\/)/i.test(video) && !vidInput.value.trim()) {
+                vidInput.value = video;
+            }
+        }
+
+        const buscadorAdmin = document.getElementById('buscadorAdmin');
+        function aplicarFiltroAdmin() {
+            const q = buscadorAdmin.value.trim().toLowerCase();
+            document.querySelectorAll('tr.fila-filtrable').forEach(tr => {
+                const texto = tr.textContent.toLowerCase();
+                tr.style.display = (!q || texto.includes(q)) ? '' : 'none';
+            });
+        }
+
+        buscadorAdmin.addEventListener('input', aplicarFiltroAdmin);
+        if (buscadorAdmin.value.trim()) {
+            aplicarFiltroAdmin();
+        }
+    </script>
+
+</body>
+</html>

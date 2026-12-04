@@ -1,0 +1,2134 @@
+<!DOCTYPE html>
+<html lang="{{ region.lang if region is defined and region.lang else 'es' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NoxurMark | {{ t('ver_mapa') if t is defined else 'Directorio Comercial y Mapa Interactivo' }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+    <style>
+        :root {
+            --bg-dark: #090714;
+            --bg-panel: #131026;
+            --bg-card: rgba(255, 255, 255, 0.05);
+            --bg-card-hover: rgba(255, 255, 255, 0.10);
+            --accent-purple: #8b5cf6;
+            --accent-pink: #ec4899;
+            --neon-cyan: #22d3ee;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-subtle: rgba(255, 255, 255, 0.10);
+            --gold: #f59e0b;
+            --blue: #3b82f6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background-color: var(--bg-dark);
+            background-image:
+                radial-gradient(circle at 15% 20%, rgba(139, 92, 246, 0.25), transparent 40%),
+                radial-gradient(circle at 85% 15%, rgba(59, 130, 246, 0.22), transparent 42%),
+                radial-gradient(circle at 50% 90%, rgba(236, 72, 153, 0.15), transparent 45%);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Navbar */
+        .topbar {
+            height: 62px;
+            background: rgba(9, 7, 20, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 900;
+        }
+
+        .logo {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: #ffffff;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, var(--accent-purple), var(--neon-cyan));
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: #fff;
+        }
+
+        .logo span {
+            background: linear-gradient(90deg, var(--neon-cyan), #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .country-select {
+            padding: 7px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-subtle);
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .country-select:focus {
+            border-color: var(--neon-cyan);
+        }
+
+        .country-select option {
+            background: #17142b;
+            color: #ffffff;
+        }
+
+        /* Dropdown Rubros */
+        .rubros-dropdown {
+            position: relative;
+        }
+
+        .rubros-trigger {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border-subtle);
+            color: #ffffff;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+
+        .rubros-trigger:hover {
+            border-color: var(--neon-cyan);
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        .rubros-list {
+            display: none;
+            list-style: none;
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            min-width: 245px;
+            max-height: calc(100vh - 80px);
+            overflow-y: auto;
+            background: #17142b;
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+            padding: 6px 0;
+            z-index: 1000;
+        }
+
+        .rubros-list.abierto {
+            display: block;
+        }
+
+        .rubro-link {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 7px 14px;
+            color: #e2e8f0;
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: 0.15s;
+        }
+
+        .rubro-link span {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .rubro-link i.fa-solid:not(.flecha-sub) {
+            color: var(--neon-cyan);
+            width: 16px;
+            text-align: center;
+        }
+
+        .rubro-item:hover > .rubro-link {
+            background: rgba(139, 92, 246, 0.25);
+            color: #ffffff;
+        }
+
+        .subrubros-list {
+            display: none;
+            list-style: none;
+            position: fixed;
+            min-width: 215px;
+            max-height: calc(100vh - 80px);
+            overflow-y: auto;
+            background: #1c1836;
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
+            padding: 6px 0;
+            z-index: 1100;
+        }
+
+        .subrubro-header {
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--neon-cyan);
+            padding: 5px 14px 6px;
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 4px;
+        }
+
+        .subrubro-link {
+            display: block;
+            padding: 6px 14px;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            text-decoration: none;
+            transition: 0.15s;
+        }
+
+        .subrubro-link:hover {
+            background: rgba(139, 92, 246, 0.3);
+            color: #ffffff;
+            padding-left: 18px;
+        }
+
+        .btn-registrar {
+            background: linear-gradient(135deg, var(--accent-purple), #6366f1);
+            color: #fff;
+            padding: 8px 15px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 700;
+            box-shadow: 0 4px 16px rgba(139, 92, 246, 0.4);
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        /* Layout de 3 columnas: Barra de acciones + Lista + Mapa */
+        .app-shell {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 68px minmax(360px, 470px) 1fr;
+            height: calc(100vh - 62px);
+            overflow: hidden;
+        }
+
+        .side-actions-bar {
+            background: rgba(12, 10, 26, 0.95);
+            border-right: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 22px 0;
+            gap: 16px;
+            z-index: 200;
+        }
+
+        .side-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            text-decoration: none;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .side-btn.habilitado {
+            color: #ffffff;
+            background: rgba(139, 92, 246, 0.22);
+            border-color: rgba(139, 92, 246, 0.55);
+            box-shadow: 0 4px 14px rgba(139, 92, 246, 0.25);
+        }
+
+        .side-btn.habilitado:hover {
+            transform: scale(1.08);
+            background: linear-gradient(135deg, var(--accent-purple), var(--blue));
+            border-color: var(--neon-cyan);
+        }
+
+        .side-btn.habilitado.wsp:hover {
+            background: #16a34a;
+        }
+
+        .side-btn .tooltip {
+            position: absolute;
+            left: 56px;
+            background: #1e1b4b;
+            color: #fff;
+            font-size: 0.76rem;
+            font-weight: 600;
+            padding: 4px 9px;
+            border-radius: 6px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            border: 1px solid var(--border-subtle);
+            transition: opacity 0.15s;
+        }
+
+        .side-btn:hover .tooltip {
+            opacity: 1;
+        }
+
+        .results-panel {
+            background: rgba(19, 16, 38, 0.85);
+            border-right: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+            padding: 18px 20px;
+            gap: 12px;
+        }
+
+        .panel-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-title h1 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .btn-back-rubros {
+            color: var(--neon-cyan);
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.07);
+            padding: 6px 10px;
+            border-radius: 7px;
+            border: 1px solid var(--border-subtle);
+            white-space: nowrap;
+        }
+
+        .search-bar-compact {
+            display: flex;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid var(--border-subtle);
+            padding: 6px;
+            border-radius: 12px;
+        }
+
+        .search-bar-compact input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            padding: 8px 10px;
+            font-size: 0.92rem;
+            outline: none;
+        }
+
+        .search-bar-compact input::placeholder {
+            color: #94a3b8;
+        }
+
+        .search-bar-compact button {
+            background: linear-gradient(135deg, var(--accent-purple), #7c3aed);
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-ok-banner {
+            background: rgba(22, 163, 74, 0.2);
+            color: #86efac;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(134, 239, 172, 0.4);
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .filter-banner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(139, 92, 246, 0.16);
+            border: 1px solid rgba(139, 92, 246, 0.35);
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            color: #e2e8f0;
+        }
+
+        .filter-banner a {
+            color: var(--neon-cyan);
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .selected-indicator {
+            font-size: 0.82rem;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px dashed rgba(255, 255, 255, 0.18);
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .selected-indicator.activo {
+            background: rgba(34, 211, 238, 0.12);
+            border: 1px solid rgba(34, 211, 238, 0.45);
+            color: #ffffff;
+        }
+
+        .business-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding-right: 4px;
+        }
+
+        .business-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .business-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.18);
+            border-radius: 999px;
+        }
+
+        .biz-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 14px 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .biz-item.plan-premium {
+            border-color: rgba(245, 158, 11, 0.45);
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.09), rgba(255, 255, 255, 0.04));
+        }
+
+        .biz-item.plan-destacado {
+            border-color: rgba(59, 130, 246, 0.4);
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.08), rgba(255, 255, 255, 0.04));
+        }
+
+        .biz-item:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(139, 92, 246, 0.5);
+        }
+
+        .biz-item.seleccionado {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.26), rgba(34, 211, 238, 0.12));
+            border: 1.5px solid var(--neon-cyan);
+            box-shadow: 0 8px 24px rgba(34, 211, 238, 0.15);
+        }
+
+        .biz-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 4px;
+        }
+
+        .biz-name {
+            font-size: 1.03rem;
+            font-weight: 700;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .biz-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            background: var(--accent-purple);
+            flex-shrink: 0;
+        }
+
+        .biz-item.plan-premium .biz-dot {
+            background: var(--gold);
+        }
+
+        .biz-item.plan-destacado .biz-dot {
+            background: var(--blue);
+        }
+
+        .biz-item.seleccionado .biz-dot {
+            background: var(--neon-cyan);
+        }
+
+        .badges-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .plan-pill {
+            font-size: 0.66rem;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+
+        .plan-pill.premium {
+            background: var(--gold);
+            color: #090714;
+        }
+
+        .plan-pill.destacado {
+            background: var(--blue);
+            color: #ffffff;
+        }
+
+        .plan-pill.standar {
+            background: #475569;
+            color: #f8fafc;
+        }
+
+        .rec-pill {
+            font-size: 0.64rem;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            background: rgba(34, 211, 238, 0.18);
+            color: #67e8f9;
+            border: 1px solid rgba(34, 211, 238, 0.4);
+        }
+
+        .biz-rubro {
+            font-size: 0.78rem;
+            color: var(--neon-cyan);
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .plan-beneficio-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            margin-bottom: 6px;
+        }
+
+        .plan-beneficio-tag.premium {
+            background: rgba(245, 158, 11, 0.18);
+            color: #fde68a;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+        }
+
+        .plan-beneficio-tag.destacado {
+            background: rgba(59, 130, 246, 0.18);
+            color: #bfdbfe;
+            border: 1px solid rgba(59, 130, 246, 0.35);
+        }
+
+        .biz-resumen {
+            font-size: 0.81rem;
+            color: #cbd5e1;
+            margin-bottom: 8px;
+            line-height: 1.38;
+        }
+
+        .biz-meta {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .biz-meta i {
+            width: 15px;
+            color: #a78bfa;
+        }
+
+        .biz-metricas-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.78rem;
+        }
+
+        .visitas-count {
+            color: #94a3b8;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .reacciones-btns {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-reaccion {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #94a3b8;
+            border-radius: 6px;
+            padding: 3px 8px;
+            cursor: pointer;
+            font-size: 0.76rem;
+            font-weight: 600;
+            transition: all 0.15s ease;
+        }
+
+        .btn-reaccion.habilitada {
+            color: #e2e8f0;
+            background: rgba(255, 255, 255, 0.09);
+            border-color: rgba(34, 211, 238, 0.35);
+        }
+
+        .btn-reaccion.habilitada:hover {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .btn-reaccion.activo {
+            border-color: var(--neon-cyan);
+            background: rgba(34, 211, 238, 0.24);
+            color: #ffffff;
+        }
+
+        .map-panel {
+            position: relative;
+            height: 100%;
+            width: 100%;
+            background: #0f172a;
+        }
+
+        #mapaComercios {
+            height: 100%;
+            width: 100%;
+            z-index: 10;
+        }
+
+        /* Tarjeta emergente flotante sobre el sector izquierdo del mapa */
+        .emergente-mapa-card {
+            display: none;
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            width: 345px;
+            max-width: calc(100% - 32px);
+            max-height: calc(100% - 32px);
+            overflow-y: auto;
+            background: rgba(15, 12, 34, 0.96);
+            backdrop-filter: blur(12px);
+            border: 1.5px solid rgba(34, 211, 238, 0.45);
+            border-radius: 14px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72);
+            z-index: 500;
+            color: var(--text-main);
+        }
+
+        .emergente-mapa-card.visible {
+            display: block;
+        }
+
+        .emergente-header {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .emergente-header h3 {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1.25;
+        }
+
+        .emergente-close {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border-subtle);
+            color: #e2e8f0;
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .emergente-close:hover {
+            background: #dc2626;
+            color: #fff;
+        }
+
+        .emergente-body {
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 0.82rem;
+        }
+
+        .horario-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 800;
+        }
+
+        .horario-badge.abierto {
+            background: rgba(22, 163, 74, 0.22);
+            color: #86efac;
+            border: 1px solid rgba(74, 222, 128, 0.45);
+        }
+
+        .horario-badge.cerrado {
+            background: rgba(220, 38, 38, 0.2);
+            color: #fca5a5;
+            border: 1px solid rgba(248, 113, 113, 0.45);
+        }
+
+        .emergente-foto {
+            width: 100%;
+            height: 145px;
+            object-fit: cover;
+            border-radius: 9px;
+            border: 1px solid var(--border-subtle);
+            display: block;
+        }
+
+        .media-nav-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-top: 6px;
+            font-size: 0.74rem;
+            color: #cbd5e1;
+        }
+
+        .btn-media-nav {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border-subtle);
+            color: #ffffff;
+            padding: 3px 9px;
+            border-radius: 6px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-media-nav:hover {
+            border-color: var(--neon-cyan);
+            background: rgba(34, 211, 238, 0.2);
+        }
+
+        .emergente-video-box {
+            border-radius: 9px;
+            overflow: hidden;
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            background: #000;
+        }
+
+        .emergente-video-box iframe,
+        .emergente-video-box video {
+            width: 100%;
+            height: 165px;
+            display: block;
+            border: none;
+        }
+
+        /* Estilo visual Noxur Mobile sobre teselas OpenStreetMap */
+        #mapaComercios .leaflet-tile-pane {
+            filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%);
+        }
+
+        .noxur-pin-label {
+            background: linear-gradient(135deg, #7c3aed, #9333ea);
+            color: #ffffff;
+            border: 1.5px solid #e9d5ff;
+            border-radius: 999px;
+            padding: 4px 11px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            white-space: nowrap;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+            text-align: center;
+        }
+
+        .noxur-pin-label.premium {
+            background: linear-gradient(135deg, #d97706, #f59e0b);
+            color: #090714;
+            border-color: #fef3c7;
+            font-weight: 800;
+        }
+
+        .noxur-pin-label.destacado {
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+            color: #ffffff;
+            border-color: #dbeafe;
+        }
+
+        .toast-aviso {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #1e1b4b;
+            color: #ffffff;
+            padding: 12px 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(34, 211, 238, 0.45);
+            font-size: 0.9rem;
+            font-weight: 700;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s ease;
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .toast-aviso.visible {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Modal Validación Documento y Suscripción para Turnos */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.78);
+            backdrop-filter: blur(5px);
+            z-index: 2500;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-backdrop.abierto {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 440px;
+            background: #131026;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+            color: var(--text-main);
+        }
+
+        .modal-card h2 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-sub {
+            font-size: 0.86rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .modal-card label {
+            display: block;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            margin-bottom: 6px;
+        }
+
+        .modal-card input,
+        .modal-card textarea {
+            width: 100%;
+            padding: 11px 13px;
+            border-radius: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+            font-size: 0.96rem;
+            outline: none;
+            margin-bottom: 14px;
+            font-family: inherit;
+        }
+
+        .modal-card textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        .modal-card input:focus,
+        .modal-card textarea:focus {
+            border-color: var(--neon-cyan);
+        }
+
+        .modal-alerta-no-suscrito {
+            display: none;
+            background: rgba(220, 38, 38, 0.18);
+            border: 1px solid #f87171;
+            color: #fecaca;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            line-height: 1.45;
+            margin-bottom: 16px;
+        }
+
+        .modal-alerta-no-suscrito.visible {
+            display: block;
+        }
+
+        .modal-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn-modal-cancel {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border-subtle);
+            color: #cbd5e1;
+            padding: 10px 15px;
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+
+        .btn-modal-confirm {
+            background: linear-gradient(135deg, var(--accent-purple), var(--blue));
+            border: none;
+            color: #ffffff;
+            padding: 10px 18px;
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+
+        .btn-modal-wsp {
+            background: #16a34a;
+            border: none;
+            color: #ffffff;
+            padding: 10px 15px;
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        @media (max-width: 900px) {
+            .app-shell {
+                grid-template-columns: 56px 1fr;
+                grid-template-rows: 55% 45%;
+                height: auto;
+                min-height: calc(100vh - 62px);
+            }
+            .map-panel {
+                grid-column: 1 / -1;
+                height: 360px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    {% set rubros_menu = {
+        'Médico': {
+            'icono': 'fa-user-doctor',
+            'subrubros': ['Psicólogo', 'Odontólogo', 'Clínica Dental', 'Pediatra', 'Cardiólogo', 'Clínica Médica', 'Kinesiología', 'Laboratorio', 'Clínica Dermatólogica', 'Óptica']
+        },
+        'Restaurantes': {
+            'icono': 'fa-utensils',
+            'subrubros': ['Sushi', 'Comida Rápida', 'Pastas', 'Mexicana', 'Parrilla', 'Pizzería', 'Cafetería']
+        },
+        'Comercios y Tiendas': {
+            'icono': 'fa-bag-shopping',
+            'subrubros': ['Indumentaria', 'Calzado', 'Ferretería', 'Librería', 'Electrónica', 'Mascotas']
+        },
+        'Automotor': {
+            'icono': 'fa-car',
+            'subrubros': ['Mecánica', 'Vulcanizadora', 'Gomería', 'Lavadero', 'Electricidad del Automotor', 'Repuestos', 'Lavadero de Autos']
+        },
+        'Hogar y Servicios': {
+            'icono': 'fa-house-chimney',
+            'subrubros': ['Plomería', 'Electricista', 'Cerrajería', 'Mudanzas', 'Estudio Contable', 'Inmobiliaria', 'Lavandería de Ropa', 'Mudanzas y Fletes']
+        },
+        'Turismo': {
+            'icono': 'fa-plane-departure',
+            'subrubros': ['Hoteles', 'Hostal', 'Centros Turísticos']
+        },
+        'Salud': {
+            'icono': 'fa-heart-pulse',
+            'subrubros': ['Gimnasio', 'Dietetica', 'Nutricionista', 'Fisioterapia', 'Spa', 'Masajes']
+        },
+        'Educación': {
+            'icono': 'fa-graduation-cap',
+            'subrubros': ['Academia', 'Clases Particulares', 'Cursos Online', 'Escuela de Idiomas']
+        },
+        'Entretenimiento': {
+            'icono': 'fa-ticket',
+            'subrubros': ['Cine', 'Teatro', 'Conciertos', 'Eventos Deportivos', 'Parques de Diversión']
+        },
+        'Tecnología': {
+            'icono': 'fa-laptop-code',
+            'subrubros': ['Reparación de Computadoras', 'Desarrollo Web', 'Soporte Técnico', 'Venta de Accesorios']
+        },
+        'Servicios Profesionales': {
+            'icono': 'fa-briefcase',
+            'subrubros': ['Abogado', 'Inmobiliaria', 'Ingeniero', 'Arquitecto', 'Diseñador Gráfico', 'Consultoría Empresarial']
+        },
+        'Belleza y Cuidado Personal': {
+            'icono': 'fa-scissors',
+            'subrubros': ['Peluquería', 'Estética', 'Manicura', 'Maquillaje Profesional', 'Spa de Belleza']
+        },
+        'Mascotas': {
+            'icono': 'fa-paw',
+            'subrubros': ['Veterinaria', 'Peluquería para Mascotas', 'Adiestramiento', 'Alimentación Especializada']
+        }
+    } %}
+
+    <header class="topbar">
+        <a href="{{ url_for('inicio') }}" class="logo">
+            <span class="logo-icon"><i class="fa-solid fa-location-arrow"></i></span>
+            Noxur<span>Mark</span>
+        </a>
+
+        <div class="top-actions">
+            {% if paises_disponibles is defined and region is defined %}
+                <select class="country-select" aria-label="País" onchange="if(this.value) window.location.href='/cambiar-pais/' + this.value;">
+                    {% for cod, info in paises_disponibles.items() %}
+                        <option value="{{ cod }}" {% if region.codigo == cod %}selected{% endif %}>
+                            {{ info.bandera }} {{ info.pais_nombre }} ({{ info.doc_corto }})
+                        </option>
+                    {% endfor %}
+                </select>
+            {% endif %}
+
+            <div class="rubros-dropdown" id="rubrosDropdown">
+                <button type="button" class="rubros-trigger" id="btnRubros" aria-expanded="false">
+                    <i class="fa-solid fa-layer-group"></i> {{ t('rubros') if t is defined else 'Rubros' }} <i class="fa-solid fa-chevron-down"></i>
+                </button>
+
+                <ul class="rubros-list" id="listaRubros">
+                    <li class="rubro-item">
+                        <a href="{{ url_for('index') }}" class="rubro-link">
+                            <span><i class="fa-solid fa-border-all"></i> Todos los rubros</span>
+                        </a>
+                    </li>
+
+                    {% for nombre_rubro, info in rubros_menu.items() %}
+                        <li class="rubro-item has-submenu">
+                            <a href="{{ url_for('index', rubro=nombre_rubro) }}" class="rubro-link">
+                                <span><i class="fa-solid {{ info.icono }}"></i> {{ nombre_rubro }}</span>
+                                <i class="fa-solid fa-chevron-right flecha-sub"></i>
+                            </a>
+
+                            <ul class="subrubros-list">
+                                <li class="subrubro-header">{{ nombre_rubro }}</li>
+                                {% for sub in info.subrubros %}
+                                    <li>
+                                        <a href="{{ url_for('index', rubro=nombre_rubro, subrubro=sub) }}" class="subrubro-link">
+                                            {{ sub }}
+                                        </a>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <a href="{{ url_for('registrar') }}" class="btn-registrar">
+                <i class="fa-solid fa-store"></i> {{ t('registrar_negocio') if t is defined else 'Registrar mi Negocio' }}
+            </a>
+        </div>
+    </header>
+
+    <div class="app-shell">
+        <aside class="side-actions-bar" aria-label="Acciones del comercio seleccionado">
+            <a href="#" id="btnSideWsp" class="side-btn wsp" data-accion="whatsapp">
+                <i class="fa-brands fa-whatsapp"></i>
+                <span class="tooltip">WhatsApp (Info Automática)</span>
+            </a>
+
+            <a href="#" id="btnSideTel" class="side-btn" data-accion="llamar">
+                <i class="fa-solid fa-phone"></i>
+                <span class="tooltip">Llamar</span>
+            </a>
+
+            <a href="#" id="btnSideMapa" class="side-btn" data-accion="mapa">
+                <i class="fa-solid fa-route"></i>
+                <span class="tooltip">{{ t('ver_mapa') if t is defined else 'Ir al Mapa' }}</span>
+            </a>
+
+            <a href="#" id="btnSideWeb" class="side-btn" data-accion="web">
+                <i class="fa-solid fa-globe"></i>
+                <span class="tooltip">Ver Sitio Web</span>
+            </a>
+
+            <a href="#" id="btnSideMail" class="side-btn" data-accion="mensaje">
+                <i class="fa-regular fa-envelope"></i>
+                <span class="tooltip">Enviar Mensaje</span>
+            </a>
+
+            <a href="#" id="btnSideTurno" class="side-btn" data-accion="turno">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span class="tooltip">Tomar Turnos</span>
+            </a>
+        </aside>
+
+        <section class="results-panel">
+            <div class="panel-header-row">
+                <div class="panel-title">
+                    <h1>{{ subrubro_actual or rubro_actual or 'Comercios y Servicios' }}</h1>
+                </div>
+                <a href="{{ url_for('inicio') }}" class="btn-back-rubros">
+                    <i class="fa-solid fa-arrow-left"></i> Inicio
+                </a>
+            </div>
+
+            {% if registrado|default('') %}
+                <div class="status-ok-banner">
+                    <i class="fa-solid fa-circle-check"></i> ¡<strong>{{ registrado }}</strong> fue actualizado en NoxurMark!
+                </div>
+            {% endif %}
+
+            <form action="{{ url_for('index') }}" method="GET" class="search-bar-compact">
+                <input type="text" name="q" placeholder="{{ t('buscar_placeholder') if t is defined else 'Buscar por rubro, comercio, dirección...' }}" value="{{ busqueda|default('') }}">
+                {% if rubro_actual %}<input type="hidden" name="rubro" value="{{ rubro_actual }}">{% endif %}
+                {% if subrubro_actual %}<input type="hidden" name="subrubro" value="{{ subrubro_actual }}">{% endif %}
+                <button type="submit"><i class="fa-solid fa-magnifying-glass"></i> Buscar</button>
+            </form>
+
+            {% if rubro_actual or subrubro_actual or busqueda %}
+                <div class="filter-banner">
+                    <span>
+                        Rubro:
+                        <strong>{{ rubro_actual or 'Todos' }}</strong>
+                        {% if subrubro_actual %} → <strong>{{ subrubro_actual }}</strong>{% endif %}
+                        {% if busqueda %} · <em>"{{ busqueda }}"</em>{% endif %}
+                    </span>
+                    <a href="{{ url_for('index') }}">✕ Limpiar</a>
+                </div>
+            {% endif %}
+
+            <div id="indicadorSeleccion" class="selected-indicator">
+                <i class="fa-solid fa-hand-pointer"></i>
+                <span>Ningún comercio seleccionado. Hacé clic en uno de la lista.</span>
+            </div>
+
+            <div class="business-list" id="listaComercios">
+                {% if comercios %}
+                    {% for item in comercios %}
+                        {% set plan_norm = (item.plan_publicidad or 'standar')|trim|lower %}
+                        {% set plan_clase = 'premium' if plan_norm == 'premium' else ('destacado' if plan_norm == 'destacado' else 'standar') %}
+                        {% set es_recomendado = (item.recomendado or 0) == 1 %}
+                        {% set dir_completa = item.direccioncomercial or item.direccion or '' %}
+                        {% if item.entrecalle1 and item.entrecalle2 %}
+                            {% set dir_mapa = dir_completa ~ ' entre ' ~ item.entrecalle1 ~ ' y ' ~ item.entrecalle2 %}
+                        {% else %}
+                            {% set dir_mapa = dir_completa %}
+                        {% endif %}
+
+                        <article
+                            class="biz-item plan-{{ plan_clase }}"
+                            data-index="{{ loop.index0 }}"
+                            data-cuit="{{ item.cuit }}"
+                            data-plan="{{ plan_clase }}"
+                            data-nombre="{{ item.nombrecomercial }}"
+                            data-rubro="{{ item.rubro }}{% if item.subrubro %} · {{ item.subrubro }}{% endif %}"
+                            data-resumen="{{ item.resumen_oferta or '' }}"
+                            data-msjwsp="{{ item.mensaje_ia_wsp or '' }}"
+                            data-apertura="{{ item.horario_apertura or '09:00' }}"
+                            data-cierre="{{ item.horario_cierre or '19:00' }}"
+                            data-dias="{{ item.dias_atencion or 'Lun a Sáb' }}"
+                            data-foto="{{ item.foto_url or '' }}"
+                            data-video="{{ item.video_url or '' }}"
+                            data-direccion="{{ dir_completa }}"
+                            data-dirmapa="{{ dir_mapa }}"
+                            data-telefono="{{ item.celular or item.telefonos or '' }}"
+                            data-whatsapp="{{ item.whatsapp or '' }}"
+                            data-web="{{ item.paginaweb or '' }}"
+                            data-mail="{{ item.mail or '' }}"
+                            onclick="seleccionarComercio(this)"
+                        >
+                            <div class="biz-top">
+                                <div class="biz-name">
+                                    <span class="biz-dot"></span>
+                                    <span>{{ item.nombrecomercial }}</span>
+                                </div>
+                                <div class="badges-row">
+                                    {% if es_recomendado %}
+                                        <span class="rec-pill" id="rec-{{ item.cuit }}">RECOMENDADO</span>
+                                    {% endif %}
+                                    <span class="plan-pill {{ plan_clase }}" id="plan-{{ item.cuit }}">{{ plan_clase|upper }}</span>
+                                </div>
+                            </div>
+
+                            <div class="biz-rubro">
+                                {{ item.rubro }}{% if item.subrubro %} · {{ item.subrubro }}{% endif %}
+                            </div>
+
+                            {% if plan_clase == 'premium' %}
+                                <div class="plan-beneficio-tag premium">
+                                    <i class="fa-solid fa-crown"></i> Destacado Superior · Turnos y Asistente Activo
+                                </div>
+                            {% elif plan_clase == 'destacado' %}
+                                <div class="plan-beneficio-tag destacado">
+                                    <i class="fa-solid fa-star"></i> Posición Prioritaria
+                                </div>
+                            {% endif %}
+
+                            {% if item.resumen_oferta %}
+                                <p class="biz-resumen">{{ item.resumen_oferta }}</p>
+                            {% endif %}
+
+                            <div class="biz-meta">
+                                <span><i class="fa-solid fa-location-dot"></i> {{ dir_completa }}</span>
+                                <span><i class="fa-regular fa-clock"></i> {{ item.dias_atencion or 'Lun a Sáb' }} · {{ item.horario_apertura or '09:00' }} a {{ item.horario_cierre or '19:00' }} hs</span>
+                                {% if item.telefonos or item.celular %}
+                                    <span><i class="fa-solid fa-phone"></i> {{ item.telefonos }}{% if item.telefonos and item.celular %} / {% endif %}{{ item.celular }}</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="biz-metricas-bar" onclick="event.stopPropagation();">
+                                <span class="visitas-count">
+                                    <i class="fa-regular fa-eye"></i>
+                                    <strong id="visitas-{{ item.cuit }}">{{ item.visitas or 0 }}</strong> visitas
+                                </span>
+                                <div class="reacciones-btns">
+                                    <button type="button" class="btn-reaccion" id="btn-mg-{{ item.cuit }}" onclick="solicitarReaccionConDni('{{ item.cuit }}', 'me_gusta')">
+                                        👍 <span id="gusta-{{ item.cuit }}">{{ item.reaccion_me_gusta or 0 }}</span>
+                                    </button>
+                                    <button type="button" class="btn-reaccion" id="btn-me-{{ item.cuit }}" onclick="solicitarReaccionConDni('{{ item.cuit }}', 'me_encanta')">
+                                        ❤️ <span id="encanta-{{ item.cuit }}">{{ item.reaccion_me_encanta or 0 }}</span>
+                                    </button>
+                                    <button type="button" class="btn-reaccion" id="btn-nmg-{{ item.cuit }}" onclick="solicitarReaccionConDni('{{ item.cuit }}', 'no_me_gusta')">
+                                        👎 <span id="nomegusta-{{ item.cuit }}">{{ item.reaccion_no_me_gusta or 0 }}</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </article>
+                    {% endfor %}
+                {% else %}
+                    <div class="biz-item" style="cursor: default; text-align: center; padding: 30px 16px;">
+                        <p style="color: #cbd5e1; margin-bottom: 12px;">Aún no hay comercios cargados en este rubro o especialidad.</p>
+                        <a href="{{ url_for('inicio') }}" class="btn-registrar">Volver a Rubros</a>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="map-panel">
+            <!-- Ventana emergente flotante sobre el sector izquierdo del mapa -->
+            <div id="tarjetaEmergenteComercio" class="emergente-mapa-card" aria-live="polite">
+                <div class="emergente-header">
+                    <div>
+                        <h3 id="emNombre">Comercio</h3>
+                        <div id="emRubro" style="font-size:0.76rem; color:#22d3ee; font-weight:700;"></div>
+                    </div>
+                    <button type="button" id="btnCerrarEmergente" class="emergente-close" title="Cerrar ficha">✕</button>
+                </div>
+                <div class="emergente-body">
+                    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                        <span id="emEstadoHorario" class="horario-badge abierto">Abierto</span>
+                        <span id="emHorarioTexto" style="font-size:0.78rem; color:#cbd5e1;"></span>
+                    </div>
+
+                    <div id="emMultimedia"></div>
+
+                    <p id="emResumen" style="color:#e2e8f0; line-height:1.4;"></p>
+
+                    <div style="color:#94a3b8; display:flex; flex-direction:column; gap:4px; font-size:0.79rem;">
+                        <span id="emDireccion"></span>
+                        <span id="emTelefono"></span>
+                    </div>
+
+                    <div style="display:flex; gap:8px; padding-top:4px;">
+                        <button type="button" id="emBtnWsp" class="btn-modal-wsp" style="flex:1; justify-content:center; padding:8px 10px; font-size:0.8rem;">
+                            <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                        </button>
+                        <button type="button" id="emBtnTurno" class="btn-modal-confirm" style="flex:1; padding:8px 10px; font-size:0.8rem;">
+                            <i class="fa-solid fa-calendar-check"></i> Turnos
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="mapaComercios"></div>
+        </section>
+    </div>
+
+    <!-- Ventana flotante para certificar documento y enviar reacción -->
+    <div id="modalReaccionDni" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tituloModalReaccion">
+        <div class="modal-card">
+            <h2 id="tituloModalReaccion"><i class="fa-solid fa-shield-check" style="color:#22d3ee;"></i> Certificar Reacción</h2>
+            <p class="modal-sub" id="subtituloModalReaccion">Ingresá tu {{ region.doc_corto if region is defined else 'DNI' }} para registrar un voto único por comercio y evitar clics repetitivos.</p>
+
+            <div id="alertaReaccionDni" class="modal-alerta-no-suscrito"></div>
+
+            <label for="inputDniReaccion">Tu {{ region.doc_corto if region is defined else 'DNI' }}</label>
+            <input type="text" id="inputDniReaccion" placeholder="{{ t('doc_placeholder') if t is defined else 'Ej: 35123456' }}" autocomplete="off">
+
+            <div class="modal-actions">
+                <button type="button" id="btnCancelarModalReaccion" class="btn-modal-cancel">Cancelar</button>
+                <button type="button" id="btnConfirmarModalReaccion" class="btn-modal-confirm">
+                    <i class="fa-solid fa-check"></i> Registrar Reacción
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ventana flotante para enviar mensaje al comercio seleccionado -->
+    <div id="modalMensajeComercio" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tituloModalMensaje">
+        <div class="modal-card">
+            <h2 id="tituloModalMensaje"><i class="fa-solid fa-paper-plane" style="color:#22d3ee;"></i> Mensaje para <span id="msgComercioNombre">Comercio</span></h2>
+            <p class="modal-sub" id="msgComercioSub"></p>
+
+            <div id="msgFeedback" class="modal-alerta-no-suscrito"></div>
+
+            <label for="msgRemitenteNombre">Tu Nombre</label>
+            <input type="text" id="msgRemitenteNombre" placeholder="Ej: Juan Pérez" autocomplete="off">
+
+            <label for="msgRemitenteContacto">Tu Teléfono o Correo</label>
+            <input type="text" id="msgRemitenteContacto" placeholder="Ej: 11-5544-3322 o tu@correo.com" autocomplete="off">
+
+            <label for="msgTextoConsulta">Mensaje</label>
+            <textarea id="msgTextoConsulta" placeholder="Escribí tu consulta para el comercio..."></textarea>
+
+            <div class="modal-actions">
+                <button type="button" id="btnCancelarModalMensaje" class="btn-modal-cancel">Cerrar</button>
+                <button type="button" id="btnWspModalMensaje" class="btn-modal-wsp" style="display:none;">
+                    <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                </button>
+                <button type="button" id="btnEnviarModalMensaje" class="btn-modal-confirm">
+                    <i class="fa-solid fa-envelope"></i> Enviar Mensaje
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para verificar documento y suscripción al comercio antes de tomar turno -->
+    <div id="modalTurnoDni" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tituloModalTurno">
+        <div class="modal-card">
+            <h2 id="tituloModalTurno"><i class="fa-solid fa-calendar-check" style="color:#22d3ee;"></i> Solicitar Turno</h2>
+            <p class="modal-sub" id="subtituloModalTurno">Verificaremos si estás suscrito a este comercio y te enviaremos un código por correo.</p>
+
+            <div id="alertaNoSuscrito" class="modal-alerta-no-suscrito"></div>
+
+            <div id="formDniTurno">
+                <label for="inputDniTurno">Ingresá tu {{ region.doc_corto if region is defined else 'DNI' }}</label>
+                <input type="text" id="inputDniTurno" placeholder="{{ t('doc_placeholder') if t is defined else 'Ej: 35123456' }}" autocomplete="off">
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" id="btnCancelarModalTurno" class="btn-modal-cancel">Volver al mapa</button>
+                <button type="button" id="btnEnviarCodigoTurno" class="btn-modal-confirm">
+                    <i class="fa-solid fa-paper-plane"></i> Enviar Código
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastAviso" class="toast-aviso" role="alert">
+        <i class="fa-solid fa-circle-info" style="color:#22d3ee;"></i>
+        <span id="toastTexto">Primero debés seleccionar un comercio de la lista.</span>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script>
+        const LABEL_DOC = {{ (region.doc_corto if region is defined else 'DNI') | tojson }};
+        const LABEL_FISCAL = {{ (region.fiscal_corto if region is defined else 'CUIT') | tojson }};
+        const PAIS_NOMBRE_ACTIVO = {{ (region.pais_nombre if region is defined else 'Argentina') | tojson }};
+
+        // --- 1. Menú desplegable de Rubros ---
+        const btnRubros = document.getElementById('btnRubros');
+        const listaRubros = document.getElementById('listaRubros');
+        const rubrosDropdown = document.getElementById('rubrosDropdown');
+        const itemsConSubmenu = document.querySelectorAll('.rubro-item.has-submenu');
+
+        function ocultarTodosSubmenus() {
+            document.querySelectorAll('.subrubros-list').forEach(sub => sub.style.display = 'none');
+        }
+
+        btnRubros.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const abierto = listaRubros.classList.toggle('abierto');
+            btnRubros.setAttribute('aria-expanded', abierto);
+            if (!abierto) ocultarTodosSubmenus();
+        });
+
+        itemsConSubmenu.forEach(item => {
+            const submenu = item.querySelector('.subrubros-list');
+            if (!submenu) return;
+            item.addEventListener('mouseenter', () => {
+                ocultarTodosSubmenus();
+                const rect = item.getBoundingClientRect();
+                submenu.style.display = 'block';
+                const subW = submenu.offsetWidth || 215;
+                const subH = submenu.offsetHeight || 220;
+                let leftPos = rect.right + 4;
+                if (leftPos + subW > window.innerWidth - 12) leftPos = Math.max(12, rect.left - subW - 4);
+                let topPos = rect.top;
+                if (topPos + subH > window.innerHeight - 12) topPos = Math.max(70, window.innerHeight - subH - 12);
+                submenu.style.left = `${leftPos}px`;
+                submenu.style.top = `${topPos}px`;
+            });
+        });
+
+        rubrosDropdown.addEventListener('mouseleave', ocultarTodosSubmenus);
+        document.addEventListener('click', (e) => {
+            if (!rubrosDropdown.contains(e.target)) {
+                listaRubros.classList.remove('abierto');
+                btnRubros.setAttribute('aria-expanded', 'false');
+                ocultarTodosSubmenus();
+            }
+        });
+
+        // --- 2. Visitas y Reacciones Certificadas por Documento ---
+        const votosGuardados = JSON.parse(localStorage.getItem('noxur_reacciones') || '{}');
+        let reaccionPendiente = { cuit: '', tipo: '' };
+
+        const modalReaccionDni = document.getElementById('modalReaccionDni');
+        const inputDniReaccion = document.getElementById('inputDniReaccion');
+        const alertaReaccionDni = document.getElementById('alertaReaccionDni');
+        const btnCancelarModalReaccion = document.getElementById('btnCancelarModalReaccion');
+        const btnConfirmarModalReaccion = document.getElementById('btnConfirmarModalReaccion');
+
+        function actualizarBotonesReaccionComercio(cuitSeleccionado) {
+            document.querySelectorAll('.btn-reaccion').forEach(btn => {
+                btn.classList.remove('habilitada');
+            });
+            if (!cuitSeleccionado) return;
+            const sufijos = ['mg', 'me', 'nmg'];
+            sufijos.forEach(suf => {
+                const btn = document.getElementById(`btn-${suf}-${cuitSeleccionado}`);
+                if (btn) btn.classList.add('habilitada');
+            });
+        }
+
+        function marcarBotonReaccionActivo(cuit, tipo) {
+            const sufijos = { me_gusta: 'mg', me_encanta: 'me', no_me_gusta: 'nmg' };
+            Object.entries(sufijos).forEach(([clave, suf]) => {
+                const btn = document.getElementById(`btn-${suf}-${cuit}`);
+                if (btn) {
+                    btn.classList.toggle('activo', clave === tipo);
+                }
+            });
+        }
+
+        Object.entries(votosGuardados).forEach(([cuit, tipo]) => {
+            marcarBotonReaccionActivo(cuit, tipo);
+        });
+
+        async function registrarVisitaComercio(cuit) {
+            if (!cuit) return;
+            try {
+                const resp = await fetch(`/api/comercios/${encodeURIComponent(cuit)}/visita`, {
+                    method: 'POST'
+                });
+                const data = await resp.json();
+                if (data.ok && data.datos) {
+                    const elVisitas = document.getElementById(`visitas-${cuit}`);
+                    if (elVisitas) {
+                        elVisitas.textContent = data.datos.visitas;
+                    }
+                    if (data.datos.plan_publicidad === 'destacado' && data.datos.recomendado === 1) {
+                        const planBadge = document.getElementById(`plan-${cuit}`);
+                        if (planBadge) {
+                            planBadge.textContent = 'DESTACADO';
+                            planBadge.className = 'plan-pill destacado';
+                        }
+                        mostrarAviso('¡Comercio destacado automáticamente por visitas y recomendación!');
+                    }
+                }
+            } catch (err) {
+                console.warn('No se pudo registrar la visita:', err);
+            }
+        }
+
+        function solicitarReaccionConDni(cuit, tipo) {
+            if (!comercioSeleccionado || comercioSeleccionado.cuit !== cuit) {
+                mostrarAviso('Primero seleccioná este comercio para poder reaccionar.');
+                return;
+            }
+
+            const etiquetas = {
+                me_gusta: '👍 Me gusta',
+                me_encanta: '❤️ Me encanta',
+                no_me_gusta: '👎 No me gusta'
+            };
+
+            reaccionPendiente = { cuit, tipo };
+            alertaReaccionDni.classList.remove('visible');
+            alertaReaccionDni.textContent = '';
+            inputDniReaccion.value = sessionStorage.getItem('noxur_dni_reaccion') || '';
+            btnConfirmarModalReaccion.disabled = false;
+            document.getElementById('subtituloModalReaccion').textContent =
+                `Comercio: ${comercioSeleccionado.nombre} · Reacción: ${etiquetas[tipo] || tipo}.`;
+            modalReaccionDni.classList.add('abierto');
+            inputDniReaccion.focus();
+        }
+
+        btnCancelarModalReaccion.addEventListener('click', () => {
+            modalReaccionDni.classList.remove('abierto');
+            reaccionPendiente = { cuit: '', tipo: '' };
+        });
+
+        btnConfirmarModalReaccion.addEventListener('click', async () => {
+            const dniLimpio = inputDniReaccion.value.replace(/\D/g, '');
+            if (dniLimpio.length < 6) {
+                alertaReaccionDni.textContent = `Ingresá un ${LABEL_DOC} válido de al menos 6 dígitos.`;
+                alertaReaccionDni.classList.add('visible');
+                inputDniReaccion.focus();
+                return;
+            }
+
+            const { cuit, tipo } = reaccionPendiente;
+            if (!cuit || !tipo) return;
+
+            btnConfirmarModalReaccion.disabled = true;
+            try {
+                const resp = await fetch(`/api/comercios/${encodeURIComponent(cuit)}/reaccion`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ tipo, dni: dniLimpio })
+                });
+                const data = await resp.json();
+
+                if (!data.ok) {
+                    btnConfirmarModalReaccion.disabled = false;
+                    alertaReaccionDni.textContent = data.error || 'No se pudo registrar la reacción.';
+                    alertaReaccionDni.classList.add('visible');
+                    return;
+                }
+
+                sessionStorage.setItem('noxur_dni_reaccion', dniLimpio);
+                votosGuardados[cuit] = tipo;
+                localStorage.setItem('noxur_reacciones', JSON.stringify(votosGuardados));
+                marcarBotonReaccionActivo(cuit, tipo);
+
+                if (data.datos) {
+                    const gEl = document.getElementById(`gusta-${cuit}`);
+                    const eEl = document.getElementById(`encanta-${cuit}`);
+                    const nEl = document.getElementById(`nomegusta-${cuit}`);
+                    if (gEl) gEl.textContent = data.datos.me_gusta;
+                    if (eEl) eEl.textContent = data.datos.me_encanta;
+                    if (nEl) nEl.textContent = data.datos.no_me_gusta;
+
+                    if (data.datos.plan_publicidad === 'destacado' && data.datos.recomendado === 1) {
+                        const planBadge = document.getElementById(`plan-${cuit}`);
+                        if (planBadge) {
+                            planBadge.textContent = 'DESTACADO';
+                            planBadge.className = 'plan-pill destacado';
+                        }
+                        mostrarAviso('¡Este comercio alcanzó el nivel Destacado por recomendación!');
+                    }
+                }
+
+                modalReaccionDni.classList.remove('abierto');
+                mostrarAviso(
+                    data.es_cliente_verificado
+                        ? `Reacción registrada (${LABEL_DOC} verificado como cliente).`
+                        : `Reacción registrada (1 voto único por ${LABEL_DOC} en este comercio).`
+                );
+            } catch (err) {
+                btnConfirmarModalReaccion.disabled = false;
+                alertaReaccionDni.textContent = 'Error al enviar la reacción.';
+                alertaReaccionDni.classList.add('visible');
+            }
+        });
+
+        // --- 3. Tarjeta Emergente sobre el Mapa + Horario + Galería Múltiple ---
+        const tarjetaEmergente = document.getElementById('tarjetaEmergenteComercio');
+        document.getElementById('btnCerrarEmergente').addEventListener('click', () => {
+            tarjetaEmergente.classList.remove('visible');
+        });
+
+        let estadoGaleria = {
+            nombre: '',
+            fotos: [],
+            videos: [],
+            idxFoto: 0,
+            idxVideo: 0,
+            mostrarFotos: false,
+            mostrarVideos: false
+        };
+
+        function parsearListaMedia(texto) {
+            if (!texto) return [];
+            return texto
+                .split(/[\n,]+/)
+                .map(s => s.trim())
+                .filter(Boolean);
+        }
+
+        function renderizarPlayerVideo(urlVideo) {
+            const ytMatch = urlVideo.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{6,})/);
+            if (ytMatch) {
+                return `
+                    <div class="emergente-video-box">
+                        <iframe src="https://www.youtube.com/embed/${ytMatch[1]}" allowfullscreen></iframe>
+                    </div>
+                `;
+            }
+            return `
+                <div class="emergente-video-box">
+                    <video src="${urlVideo}" controls playsinline></video>
+                </div>
+            `;
+        }
+
+        function construirBloqueMultimedia() {
+            const partes = [];
+
+            if (estadoGaleria.mostrarFotos && estadoGaleria.fotos.length > 0) {
+                const fotoActual = estadoGaleria.fotos[estadoGaleria.idxFoto] || estadoGaleria.fotos[0];
+                partes.push(`<div>`);
+                partes.push(`<img src="${fotoActual}" alt="${estadoGaleria.nombre}" class="emergente-foto">`);
+                if (estadoGaleria.fotos.length > 1) {
+                    partes.push(`
+                        <div class="media-nav-bar">
+                            <button type="button" class="btn-media-nav" onclick="cambiarFotoGaleria(-1)">◀ Ant.</button>
+                            <span>Foto ${estadoGaleria.idxFoto + 1} de ${estadoGaleria.fotos.length}</span>
+                            <button type="button" class="btn-media-nav" onclick="cambiarFotoGaleria(1)">Sig. ▶</button>
+                        </div>
+                    `);
+                }
+                partes.push(`</div>`);
+            }
+
+            if (estadoGaleria.mostrarVideos && estadoGaleria.videos.length > 0) {
+                const videoActual = estadoGaleria.videos[estadoGaleria.idxVideo] || estadoGaleria.videos[0];
+                partes.push(`<div>`);
+                partes.push(renderizarPlayerVideo(videoActual));
+                if (estadoGaleria.videos.length > 1) {
+                    partes.push(`
+                        <div class="media-nav-bar">
+                            <button type="button" class="btn-media-nav" onclick="cambiarVideoGaleria(-1)">◀ Ant.</button>
+                            <span>Video ${estadoGaleria.idxVideo + 1} de ${estadoGaleria.videos.length}</span>
+                            <button type="button" class="btn-media-nav" onclick="cambiarVideoGaleria(1)">Sig. ▶</button>
+                        </div>
+                    `);
+                }
+                partes.push(`</div>`);
+            }
+
+            return partes.join('');
+        }
+
+        function refrescarMultimediaEnTarjeta() {
+            document.getElementById('emMultimedia').innerHTML = construirBloqueMultimedia();
+        }
+
+        function cambiarFotoGaleria(delta) {
+            const total = estadoGaleria.fotos.length;
+            if (total <= 1) return;
+            estadoGaleria.idxFoto = (estadoGaleria.idxFoto + delta + total) % total;
+            refrescarMultimediaEnTarjeta();
+        }
+
+        function cambiarVideoGaleria(delta) {
+            const total = estadoGaleria.videos.length;
+            if (total <= 1) return;
+            estadoGaleria.idxVideo = (estadoGaleria.idxVideo + delta + total) % total;
+            refrescarMultimediaEnTarjeta();
+        }
+
+        function evaluarHorarioAbierto(aperturaStr, cierreStr) {
+            const ahora = new Date();
+            const minsAhora = ahora.getHours() * 60 + ahora.getMinutes();
+            const [ha, ma] = (aperturaStr || '09:00').split(':').map(Number);
+            const [hc, mc] = (cierreStr || '19:00').split(':').map(Number);
+            if (Number.isNaN(ha) || Number.isNaN(hc)) return true;
+            const minsAp = ha * 60 + (ma || 0);
+            const minsCi = hc * 60 + (mc || 0);
+            if (minsCi >= minsAp) {
+                return minsAhora >= minsAp && minsAhora <= minsCi;
+            }
+            return minsAhora >= minsAp || minsAhora <= minsCi;
+        }
+
+        function actualizarTarjetaEmergente(com) {
+            document.getElementById('emNombre').textContent = com.nombre || 'Comercio';
+            document.getElementById('emRubro').textContent = `${com.rubro || ''} · Plan ${com.plan.toUpperCase()}`;
+
+            const abierto = evaluarHorarioAbierto(com.apertura, com.cierre);
+            const badge = document.getElementById('emEstadoHorario');
+            badge.className = `horario-badge ${abierto ? 'abierto' : 'cerrado'}`;
+            badge.textContent = abierto ? '● Abierto ahora' : '● Cerrado';
+
+            document.getElementById('emHorarioTexto').textContent =
+                `${com.dias} · ${com.apertura} a ${com.cierre} hs`;
+
+            const fotos = parsearListaMedia(com.foto);
+            const videos = parsearListaMedia(com.video);
+
+            estadoGaleria = {
+                nombre: com.nombre || 'Comercio',
+                fotos: fotos,
+                videos: videos,
+                idxFoto: 0,
+                idxVideo: 0,
+                mostrarFotos: (com.plan === 'destacado' || com.plan === 'premium') && fotos.length > 0,
+                mostrarVideos: (com.plan === 'premium') && videos.length > 0
+            };
+
+            refrescarMultimediaEnTarjeta();
+
+            document.getElementById('emResumen').textContent =
+                com.resumen || 'Comercio disponible en NoxurMark.';
+            document.getElementById('emDireccion').innerHTML =
+                `<i class="fa-solid fa-location-dot" style="color:#a78bfa;"></i> ${com.direccion || 'Sin dirección'}`;
+            document.getElementById('emTelefono').innerHTML =
+                com.telefono ? `<i class="fa-solid fa-phone" style="color:#a78bfa;"></i> ${com.telefono}` : '';
+
+            tarjetaEmergente.classList.add('visible');
+        }
+
+        document.getElementById('emBtnWsp').addEventListener('click', () => {
+            if (!comercioSeleccionado) return;
+            document.getElementById('btnSideWsp').click();
+        });
+
+        document.getElementById('emBtnTurno').addEventListener('click', () => {
+            if (!comercioSeleccionado) return;
+            document.getElementById('btnSideTurno').click();
+        });
+
+        // --- 4. Comercio Seleccionado y Botones Verticales ---
+        let comercioSeleccionado = null;
+        let toastTimer = null;
+
+        // Ventana flotante de Mensaje al Comercio
+        const modalMensaje = document.getElementById('modalMensajeComercio');
+        const msgComercioNombre = document.getElementById('msgComercioNombre');
+        const msgComercioSub = document.getElementById('msgComercioSub');
+        const msgRemitenteNombre = document.getElementById('msgRemitenteNombre');
+        const msgRemitenteContacto = document.getElementById('msgRemitenteContacto');
+        const msgTextoConsulta = document.getElementById('msgTextoConsulta');
+        const msgFeedback = document.getElementById('msgFeedback');
+        const btnCancelarModalMensaje = document.getElementById('btnCancelarModalMensaje');
+        const btnEnviarModalMensaje = document.getElementById('btnEnviarModalMensaje');
+        const btnWspModalMensaje = document.getElementById('btnWspModalMensaje');
+
+        function abrirModalMensaje() {
+            msgComercioNombre.textContent = comercioSeleccionado.nombre || 'Comercio';
+            msgComercioSub.textContent = `${comercioSeleccionado.rubro || ''}${comercioSeleccionado.direccion ? ' · ' + comercioSeleccionado.direccion : ''}`;
+            msgTextoConsulta.value = comercioSeleccionado.msjwsp
+                ? comercioSeleccionado.msjwsp
+                : `Hola! Vi ${comercioSeleccionado.nombre} en NoxurMark y quisiera hacer una consulta.`;
+
+            msgFeedback.className = 'modal-alerta-no-suscrito';
+            msgFeedback.style.background = '';
+            msgFeedback.style.borderColor = '';
+            msgFeedback.style.color = '';
+            msgFeedback.textContent = '';
+
+            const telWsp = (comercioSeleccionado.whatsapp || '').replace(/\D/g, '');
+            btnWspModalMensaje.style.display = telWsp ? 'inline-flex' : 'none';
+            btnEnviarModalMensaje.disabled = false;
+
+            modalMensaje.classList.add('abierto');
+            msgRemitenteNombre.focus();
+        }
+
+        btnCancelarModalMensaje.addEventListener('click', () => {
+            modalMensaje.classList.remove('abierto');
+        });
+
+        btnWspModalMensaje.addEventListener('click', () => {
+            const telWsp = (comercioSeleccionado.whatsapp || '').replace(/\D/g, '');
+            const texto = msgTextoConsulta.value.trim();
+            if (!telWsp) return;
+            window.open(`https://wa.me/${telWsp}?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
+        });
+
+        btnEnviarModalMensaje.addEventListener('click', async () => {
+            const nombre = msgRemitenteNombre.value.trim();
+            const contacto = msgRemitenteContacto.value.trim();
+            const mensaje = msgTextoConsulta.value.trim();
+
+            if (!nombre || !contacto || !mensaje) {
+                msgFeedback.className = 'modal-alerta-no-suscrito visible';
+                msgFeedback.textContent = 'Completá tu nombre, teléfono o correo y el mensaje.';
+                return;
+            }
+
+            btnEnviarModalMensaje.disabled = true;
+            try {
+                const resp = await fetch('/api/comercios/enviar_mensaje', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        cuit: comercioSeleccionado.cuit,
+                        nombre: nombre,
+                        contacto: contacto,
+                        mensaje: mensaje
+                    })
+                });
+                const data = await resp.json();
+
+                msgFeedback.className = 'modal-alerta-no-suscrito visible';
+                if (data.ok) {
+                    msgFeedback.style.background = 'rgba(22, 163, 74, 0.22)';
+                    msgFeedback.style.borderColor = '#4ade80';
+                    msgFeedback.style.color = '#bbf7d0';
+                    msgFeedback.textContent = data.mensaje || 'Mensaje enviado correctamente.';
+                } else {
+                    btnEnviarModalMensaje.disabled = false;
+                    msgFeedback.textContent = data.mensaje || 'No se pudo enviar el mensaje.';
+                }
+            } catch (err) {
+                btnEnviarModalMensaje.disabled = false;
+                msgFeedback.className = 'modal-alerta-no-suscrito visible';
+                msgFeedback.textContent = 'Ocurrió un error al enviar el mensaje.';
+            }
+        });
+
+        const modalTurno = document.getElementById('modalTurnoDni');
+        const inputDniTurno = document.getElementById('inputDniTurno');
+        const alertaNoSuscrito = document.getElementById('alertaNoSuscrito');
+        const formDniTurno = document.getElementById('formDniTurno');
+        const btnEnviarCodigoTurno = document.getElementById('btnEnviarCodigoTurno');
+        const btnCancelarModalTurno = document.getElementById('btnCancelarModalTurno');
+
+        function abrirModalTurno() {
+            alertaNoSuscrito.classList.remove('visible');
+            alertaNoSuscrito.textContent = '';
+            formDniTurno.style.display = 'block';
+            btnEnviarCodigoTurno.style.display = 'inline-block';
+            btnEnviarCodigoTurno.disabled = false;
+            inputDniTurno.value = '';
+            document.getElementById('subtituloModalTurno').textContent =
+                `Comercio: ${comercioSeleccionado.nombre}. Ingresá tu ${LABEL_DOC} para verificar tu suscripción.`;
+            modalTurno.classList.add('abierto');
+            inputDniTurno.focus();
+        }
+
+        function cerrarModalYVolverMapa() {
+            modalTurno.classList.remove('abierto');
+            window.location.href = "{{ url_for('index') }}";
+        }
+
+        btnCancelarModalTurno.addEventListener('click', () => {
+            if (alertaNoSuscrito.classList.contains('visible')) {
+                cerrarModalYVolverMapa();
+            } else {
+                modalTurno.classList.remove('abierto');
+            }
+        });
+
+        btnEnviarCodigoTurno.addEventListener('click', async () => {
+            const dni = inputDniTurno.value.trim();
+            if (!dni) {
+                mostrarAviso(`Ingresá tu ${LABEL_DOC} para continuar.`);
+                inputDniTurno.focus();
+                return;
+            }
+
+            btnEnviarCodigoTurno.disabled = true;
+            try {
+                const resp = await fetch('/api/turnos/solicitar_codigo', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        dni: dni,
+                        cuit: comercioSeleccionado.cuit
+                    })
+                });
+                const data = await resp.json();
+
+                if (data.ok && data.suscrito) {
+                    const params = new URLSearchParams({
+                        cuit: comercioSeleccionado.cuit,
+                        dni: dni,
+                        correo: data.correo_destino || ''
+                    });
+                    if (data.codigo_prueba) {
+                        params.set('demo_code', data.codigo_prueba);
+                    }
+                    window.location.href = `/turnos/verificar?${params.toString()}`;
+                } else {
+                    formDniTurno.style.display = 'none';
+                    btnEnviarCodigoTurno.style.display = 'none';
+                    alertaNoSuscrito.textContent =
+                        data.mensaje ||
+                        'Lo siento, usted no está suscrito a este comercio. debe ponerse en contacto con su comercio para suscribirse';
+                    alertaNoSuscrito.classList.add('visible');
+                }
+            } catch (err) {
+                btnEnviarCodigoTurno.disabled = false;
+                mostrarAviso('Ocurrió un error al verificar tu suscripción.');
+            }
+        });
+
+        function mostrarAviso(texto) {
+            const toast = document.getElementById('toastAviso');
+            document.getElementById('toastTexto').textContent = texto;
+            toast.classList.add('visible');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('visible');
+            }, 3000);
+        }
+
+        function seleccionarComercio(elemento) {
+            document.querySelectorAll('.biz-item').forEach(el => el.classList.remove('seleccionado'));
+            elemento.classList.add('seleccionado');
+
+            comercioSeleccionado = {
+                index: parseInt(elemento.dataset.index, 10),
+                cuit: elemento.dataset.cuit || '',
+                plan: elemento.dataset.plan || 'standar',
+                nombre: elemento.dataset.nombre || '',
+                rubro: elemento.dataset.rubro || '',
+                resumen: elemento.dataset.resumen || '',
+                msjwsp: elemento.dataset.msjwsp || '',
+                apertura: elemento.dataset.apertura || '09:00',
+                cierre: elemento.dataset.cierre || '19:00',
+                dias: elemento.dataset.dias || 'Lun a Sáb',
+                foto: elemento.dataset.foto || '',
+                video: elemento.dataset.video || '',
+                direccion: elemento.dataset.direccion || '',
+                dirmapa: elemento.dataset.dirmapa || '',
+                telefono: elemento.dataset.telefono || '',
+                whatsapp: elemento.dataset.whatsapp || '',
+                web: elemento.dataset.web || '',
+                mail: elemento.dataset.mail || ''
+            };
+
+            actualizarBotonesReaccionComercio(comercioSeleccionado.cuit);
+            registrarVisitaComercio(comercioSeleccionado.cuit);
+            actualizarTarjetaEmergente(comercioSeleccionado);
+
+            const indicador = document.getElementById('indicadorSeleccion');
+            indicador.classList.add('activo');
+            indicador.innerHTML = `<i class="fa-solid fa-circle-check" style="color:#22d3ee;"></i> <span>Seleccionado: <strong>${comercioSeleccionado.nombre}</strong> (${comercioSeleccionado.plan.toUpperCase()})</span>`;
+
+            document.querySelectorAll('.side-btn').forEach(btn => btn.classList.add('habilitado'));
+
+            const marcador = marcadoresPorIndice[comercioSeleccionado.index];
+            if (marcador) {
+                mapa.setView(marcador.getLatLng(), 15, { animate: true });
+                marcador.openPopup();
+            }
+        }
+
+        document.querySelectorAll('.side-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+
+                if (!comercioSeleccionado) {
+                    mostrarAviso('Debe seleccionar un comercio antes de usar esta opción.');
+                    return;
+                }
+
+                const accion = btn.dataset.accion;
+
+                if (accion === 'whatsapp') {
+                    if (!comercioSeleccionado.whatsapp) {
+                        mostrarAviso(`"${comercioSeleccionado.nombre}" no tiene WhatsApp cargado.`);
+                        return;
+                    }
+                    const telLimpio = comercioSeleccionado.whatsapp.replace(/\D/g, '');
+                    const textoAuto = comercioSeleccionado.msjwsp
+                        ? comercioSeleccionado.msjwsp
+                        : `Hola! Vi ${comercioSeleccionado.nombre} (${comercioSeleccionado.rubro}) en NoxurMark. ${comercioSeleccionado.resumen ? 'Me gustaría consultar sobre: ' + comercioSeleccionado.resumen : 'Quisiera solicitar más información.'}`;
+
+                    window.open(`https://wa.me/${telLimpio}?text=${encodeURIComponent(textoAuto)}`, '_blank', 'noopener');
+                } else if (accion === 'llamar') {
+                    if (!comercioSeleccionado.telefono) {
+                        mostrarAviso(`"${comercioSeleccionado.nombre}" no tiene teléfono cargado.`);
+                        return;
+                    }
+                    window.location.href = `tel:${comercioSeleccionado.telefono}`;
+                } else if (accion === 'mapa') {
+                    if (!comercioSeleccionado.dirmapa) {
+                        mostrarAviso(`"${comercioSeleccionado.nombre}" no tiene dirección cargada.`);
+                        return;
+                    }
+                    window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(comercioSeleccionado.dirmapa)}`, '_blank', 'noopener');
+                } else if (accion === 'web') {
+                    if (!comercioSeleccionado.web) {
+                        mostrarAviso(`"${comercioSeleccionado.nombre}" no tiene sitio web cargado.`);
+                        return;
+                    }
+                    let url = comercioSeleccionado.web.trim();
+                    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                        url = 'https://' + url;
+                    }
+                    window.open(url, '_blank', 'noopener');
+                } else if (accion === 'mensaje') {
+                    if (!comercioSeleccionado.cuit) {
+                        mostrarAviso(`No se pudo identificar el ${LABEL_FISCAL} del comercio seleccionado.`);
+                        return;
+                    }
+                    abrirModalMensaje();
+                } else if (accion === 'turno') {
+                    if (!comercioSeleccionado.cuit) {
+                        mostrarAviso(`No se pudo identificar el ${LABEL_FISCAL} del comercio seleccionado.`);
+                        return;
+                    }
+                    abrirModalTurno();
+                }
+            });
+        });
+
+        // --- 5. Mapa Interactivo con Leaflet + OpenStreetMap ---
+        const mapa = L.map('mapaComercios').setView([-34.725, -58.375], 13);
+
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors | Noxur Mobile',
+            maxZoom: 19
+        }).addTo(mapa);
+
+        const marcadoresPorIndice = {};
+        const grupoMarcadores = L.featureGroup().addTo(mapa);
+        const tarjetas = document.querySelectorAll('.biz-item[data-direccion]');
+
+        async function ubicarComerciosEnMapa() {
+            let encontrados = 0;
+
+            for (const card of tarjetas) {
+                const idx = parseInt(card.dataset.index, 10);
+                const nombre = card.dataset.nombre;
+                const rubro = card.dataset.rubro;
+                const plan = card.dataset.plan || 'standar';
+                const dir = card.dataset.direccion;
+                if (!dir) continue;
+
+                const consulta = PAIS_NOMBRE_ACTIVO === 'Argentina'
+                    ? `${dir}, Buenos Aires, Argentina`
+                    : `${dir}, ${PAIS_NOMBRE_ACTIVO}`;
+                try {
+                    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(consulta)}`);
+                    const datos = await res.json();
+
+                    if (datos && datos.length > 0) {
+                        const lat = parseFloat(datos[0].lat);
+                        const lon = parseFloat(datos[0].lon);
+
+                        const iconoEtiqueta = L.divIcon({
+                            className: '',
+                            html: `<div class="noxur-pin-label ${plan}">${nombre}</div>`,
+                            iconSize: [160, 28],
+                            iconAnchor: [80, 14]
+                        });
+
+                        const marker = L.marker([lat, lon], { icon: iconoEtiqueta })
+                            .bindPopup(`<strong>${nombre}</strong> <small>[${plan.toUpperCase()}]</small><br><small>${rubro}</small><br>${dir}`)
+                            .on('click', () => {
+                                seleccionarComercio(card);
+                                card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                            });
+
+                        marker.addTo(grupoMarcadores);
+                        marcadoresPorIndice[idx] = marker;
+                        encontrados++;
+                    }
+                } catch (err) {
+                    console.warn('No se pudo geocodificar:', dir);
+                }
+            }
+
+            if (encontrados > 0) {
+                mapa.fitBounds(grupoMarcadores.getBounds(), { padding: [40, 40], maxZoom: 15 });
+            }
+        }
+
+        ubicarComerciosEnMapa();
+    </script>
+
+</body>
+</html>

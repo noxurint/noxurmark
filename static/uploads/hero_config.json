@@ -1,0 +1,12 @@
+{
+  "tipo": "imagen",
+  "temporada": "General",
+  "imagenes": [
+    "/static/uploads/hero_img_1796253485_c47d32b26b.jpg",
+    "/static/uploads/hero_img_1796253486_0b950cfd24.jpg",
+    "/static/uploads/hero_img_1796253488_5a05c1222d.png"
+  ],
+  "imagen_url": "/static/uploads/hero_img_1796253485_c47d32b26b.jpg, /static/uploads/hero_img_1796253486_0b950cfd24.jpg, /static/uploads/hero_img_1796253488_5a05c1222d.png",
+  "video_url": "",
+  "intervalo_seg": 6
+}

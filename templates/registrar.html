@@ -1,0 +1,1895 @@
+<!DOCTYPE html>
+<html lang="{{ region.lang if region is defined and region.lang else 'es' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>{{ t('registrar_negocio') if t is defined else 'Registrar mi Negocio' }} | NoxurMark</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <style>
+        html, body {
+            overflow-x: hidden;
+            max-width: 100%;
+        }
+
+        .registro-wrapper {
+            max-width: 960px;
+            margin: 28px auto 60px;
+            padding: 0 16px;
+        }
+
+        .registro-card {
+            background: #ffffff;
+            border-radius: 14px;
+            box-shadow: 0 20px 45px rgba(2, 6, 23, 0.35);
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+            min-width: 0;
+        }
+
+        .registro-header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            color: #ffffff;
+            padding: 22px 26px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .registro-header h1 {
+            font-size: 1.55rem;
+            margin-bottom: 4px;
+            overflow-wrap: anywhere;
+        }
+
+        .registro-header p {
+            color: #cbd5e1;
+            font-size: 0.92rem;
+        }
+
+        .sesion-badge {
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.12);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            max-width: 100%;
+        }
+
+        .country-select {
+            padding: 6px 9px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #0f172a;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .btn-logout {
+            background: #ef4444;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 6px 11px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-logout:hover {
+            background: #dc2626;
+        }
+
+        /* Solapas */
+        .tabs-bar {
+            display: flex;
+            background: #f1f5f9;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 15px 16px;
+            border: none;
+            background: transparent;
+            font-size: 0.94rem;
+            font-weight: 700;
+            color: #64748b;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.2s ease;
+            min-width: 0;
+        }
+
+        .tab-btn:hover {
+            color: #0f172a;
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .tab-btn.active {
+            background: #ffffff;
+            color: #2563eb;
+            border-bottom-color: #2563eb;
+        }
+
+        /* Panel de pertenencia Comercio / Representante / Clientes */
+        .pertenencia-box {
+            display: none;
+            margin: 18px 26px 0;
+            padding: 14px 16px;
+            border-radius: 10px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #0f172a;
+            font-size: 0.86rem;
+        }
+
+        .pertenencia-box.visible {
+            display: block;
+        }
+
+        .pertenencia-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .pertenencia-item {
+            background: #ffffff;
+            border: 1px solid #dbeafe;
+            border-radius: 8px;
+            padding: 9px 12px;
+            min-width: 0;
+        }
+
+        .pertenencia-item strong {
+            display: block;
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            color: #1d4ed8;
+            margin-bottom: 3px;
+        }
+
+        .clientes-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .cliente-chip {
+            background: #e0e7ff;
+            color: #1e1b4b;
+            border: 1px solid #a5b4fc;
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .cliente-chip:hover {
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+
+        .tab-panel {
+            display: none;
+            padding: 22px 26px 10px;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        .label-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .form-group label span.req {
+            color: #dc2626;
+        }
+
+        .btn-auto-ia {
+            background: #ede9fe;
+            color: #5b21b6;
+            border: 1px solid #c4b5fd;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-auto-ia:hover {
+            background: #ddd6fe;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 11px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            color: #0f172a;
+            background: #f8fafc;
+            outline: none;
+            transition: border-color 0.2s, background 0.2s;
+            font-family: inherit;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+        }
+
+        .form-group input[type="file"] {
+            padding: 8px 10px;
+            font-size: 0.85rem;
+            background: #ffffff;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 68px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #2563eb;
+            background: #ffffff;
+        }
+
+        .media-card-box {
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        /* Bloque de Pago / Mejora de Plan con PayPal */
+        .paypal-upgrade-box {
+            display: none;
+            grid-column: 1 / -1;
+            border: 1.5px solid #2563eb;
+            background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+            border-radius: 12px;
+            padding: 16px;
+            min-width: 0;
+        }
+
+        .paypal-upgrade-box.visible {
+            display: block;
+        }
+
+        .paypal-upgrade-top {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .paypal-upgrade-top h3 {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .plan-actual-pill {
+            background: #0f172a;
+            color: #fde68a;
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 4px 11px;
+            border-radius: 999px;
+            text-transform: uppercase;
+        }
+
+        .paypal-controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .paypal-controls-row select {
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #93c5fd;
+            background: #ffffff;
+            color: #0f172a;
+            font-weight: 700;
+            font-size: 0.9rem;
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .btn-paypal {
+            background: linear-gradient(135deg, #0070ba, #003087);
+            color: #ffffff;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(0, 112, 186, 0.28);
+            min-height: 42px;
+        }
+
+        .btn-paypal:hover {
+            opacity: 0.94;
+        }
+
+        .paypal-hint {
+            margin-top: 8px;
+            font-size: 0.78rem;
+            color: #475569;
+        }
+
+        /* Bloque Publicidad en Portada para planes Destacado y Premium */
+        .portada-plan-box {
+            display: none;
+            grid-column: 1 / -1;
+            border: 1.5px solid #f59e0b;
+            background: #fffbeb;
+            border-radius: 12px;
+            padding: 16px;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .portada-plan-box.visible {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .portada-plan-header {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .portada-plan-header h3 {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #78350f;
+        }
+
+        .portada-plan-badge {
+            background: #f59e0b;
+            color: #0f172a;
+            font-size: 0.74rem;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 999px;
+            text-transform: uppercase;
+        }
+
+        /* Tabla dinámica de clientes registrados en el comercio */
+        .tabla-clientes-wrap {
+            margin-top: 22px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #f8fafc;
+        }
+
+        .tabla-clientes-header {
+            padding: 10px 14px;
+            background: #e2e8f0;
+            color: #0f172a;
+            font-size: 0.86rem;
+            font-weight: 800;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tabla-clientes {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.84rem;
+            background: #ffffff;
+        }
+
+        .tabla-clientes th,
+        .tabla-clientes td {
+            padding: 9px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+            color: #0f172a;
+        }
+
+        .tabla-clientes th {
+            background: #f1f5f9;
+            color: #475569;
+            font-size: 0.76rem;
+            text-transform: uppercase;
+        }
+
+        .tabla-clientes tbody tr {
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .tabla-clientes tbody tr:hover {
+            background: #eff6ff;
+        }
+
+        /* Avisos dinámicos CUIT / DOC */
+        .status-msg {
+            font-size: 0.83rem;
+            font-weight: 600;
+            padding: 7px 11px;
+            border-radius: 6px;
+            display: none;
+            margin-top: 2px;
+            overflow-wrap: anywhere;
+        }
+
+        .status-msg.existe {
+            display: block;
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fcd34d;
+        }
+
+        .status-msg.disponible {
+            display: block;
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        .alert-error {
+            margin: 18px 26px 0;
+            padding: 12px 16px;
+            background: #fee2e2;
+            border: 1px solid #fca5a5;
+            color: #991b1b;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-weight: 600;
+        }
+
+        .nav-solapa-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 18px;
+            gap: 10px;
+        }
+
+        .nav-solapa-bar.solo-derecha {
+            justify-content: flex-end;
+        }
+
+        .btn-step {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            padding: 9px 14px;
+            border-radius: 7px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            min-height: 38px;
+        }
+
+        .btn-step:hover {
+            background: #dbeafe;
+        }
+
+        /* Barra general de acciones CRUD */
+        .crud-actions-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 18px 26px 24px;
+            margin-top: 16px;
+            border-top: 1px solid #e2e8f0;
+            background: #f8fafc;
+        }
+
+        .crud-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn-crud {
+            border: none;
+            padding: 11px 18px;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 42px;
+            transition: transform 0.15s ease, opacity 0.2s ease;
+        }
+
+        .btn-crud:hover {
+            transform: translateY(-1px);
+            opacity: 0.95;
+        }
+
+        .btn-guardar {
+            background: #16a34a;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);
+        }
+
+        .btn-modificar {
+            background: #2563eb;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-eliminar {
+            background: #dc2626;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+        }
+
+        .btn-regresar {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .btn-regresar:hover {
+            background: #cbd5e1;
+        }
+
+        /* Modal centrado con botón Aceptar */
+        .modal-centro-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.65);
+            backdrop-filter: blur(3px);
+            z-index: 3000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-centro-backdrop.abierto {
+            display: flex;
+        }
+
+        .modal-centro-card {
+            background: #ffffff;
+            color: #0f172a;
+            border-radius: 14px;
+            max-width: 420px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 24px 20px;
+            text-align: center;
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
+            border: 1px solid #e2e8f0;
+        }
+
+        .modal-centro-card i {
+            font-size: 2.2rem;
+            color: #16a34a;
+            margin-bottom: 10px;
+        }
+
+        .modal-centro-card h3 {
+            font-size: 1.2rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .modal-centro-card p {
+            font-size: 0.94rem;
+            color: #334155;
+            margin-bottom: 20px;
+        }
+
+        .btn-aceptar-modal {
+            background: #2563eb;
+            color: #ffffff;
+            border: none;
+            padding: 10px 26px;
+            border-radius: 8px;
+            font-size: 0.94rem;
+            font-weight: 700;
+            cursor: pointer;
+            min-height: 40px;
+        }
+
+        .btn-aceptar-modal:hover {
+            background: #1d4ed8;
+        }
+
+        @media (max-width: 760px) {
+            .registro-wrapper {
+                margin: 16px auto 40px;
+                padding: 0 12px;
+            }
+            .registro-header {
+                padding: 18px 16px;
+            }
+            .registro-header h1 {
+                font-size: 1.28rem;
+            }
+            .registro-header p {
+                font-size: 0.85rem;
+            }
+            .pertenencia-box,
+            .alert-error {
+                margin: 14px 16px 0;
+            }
+            .tab-panel {
+                padding: 16px 16px 8px;
+            }
+            .form-grid,
+            .pertenencia-grid,
+            .portada-plan-box.visible {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            .tabs-bar {
+                flex-direction: column;
+            }
+            .tab-btn {
+                justify-content: flex-start;
+                padding: 12px 16px;
+                font-size: 0.88rem;
+            }
+            .paypal-controls-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .paypal-controls-row select,
+            .paypal-controls-row .btn-paypal {
+                width: 100%;
+            }
+            .nav-solapa-bar .btn-step {
+                width: 100%;
+                text-align: center;
+            }
+            .crud-actions-bar {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 16px;
+            }
+            .crud-buttons {
+                flex-direction: column;
+            }
+            .btn-crud {
+                justify-content: center;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="container nav-content">
+            <a href="/" class="logo">Noxur<span>Mark</span></a>
+            <nav class="nav-menu" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+                {% if paises_disponibles is defined and region is defined %}
+                    <select class="country-select" aria-label="País" onchange="if(this.value) window.location.href='/cambiar-pais/' + this.value;">
+                        {% for cod, info in paises_disponibles.items() %}
+                            <option value="{{ cod }}" {% if region.codigo == cod %}selected{% endif %}>
+                                {{ info.bandera }} {{ info.pais_nombre }} ({{ info.doc_corto }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                {% endif %}
+                <a href="/" class="nav-link"><i class="fa-solid fa-house"></i> {{ t('regresar_inicio') if t is defined else 'Página Inicial' }}</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="registro-wrapper">
+        <div class="registro-card">
+            <div class="registro-header">
+                <div>
+                    <h1><i class="fa-solid fa-building-circle-check"></i> Gestión de Comercio, Representante y Clientes</h1>
+                    <p>Verificá la pertenencia por {{ region.fiscal_corto if region is defined else 'CUIT' }} y gestioná comercios, representantes y clientes para turnos.</p>
+                </div>
+                {% if usuario_sesion %}
+                <div class="sesion-badge">
+                    <span><i class="fa-solid fa-user-check"></i> {{ usuario_sesion }}</span>
+                    <a href="{{ url_for('cerrar_sesion') }}" class="btn-logout">
+                        <i class="fa-solid fa-right-from-bracket"></i> {{ t('cerrar_sesion') if t is defined else 'Cerrar sesión' }}
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+
+            {% if error %}
+                <div class="alert-error">
+                    <i class="fa-solid fa-triangle-exclamation"></i> {{ error }}
+                </div>
+            {% endif %}
+
+            <!-- Barra de 3 Solapas -->
+            <div class="tabs-bar" role="tablist">
+                <button type="button" class="tab-btn active" id="tabBtnComercio" onclick="mostrarSolapa('comercio')">
+                    <i class="fa-solid fa-store"></i> 1. Datos del Comercio
+                </button>
+                <button type="button" class="tab-btn" id="tabBtnRepresentante" onclick="mostrarSolapa('representante')">
+                    <i class="fa-solid fa-user-tie"></i> 2. Datos del Representante
+                </button>
+                <button type="button" class="tab-btn" id="tabBtnCliente" onclick="mostrarSolapa('cliente')">
+                    <i class="fa-solid fa-calendar-check"></i> 3. Clientes (Turnos)
+                </button>
+            </div>
+
+            <!-- Indicador de pertenencia al Comercio (CUIT / RIF / RUT / NIT / CNPJ) -->
+            <div id="bannerPertenencia" class="pertenencia-box">
+                <div>
+                    <i class="fa-solid fa-link" style="color:#1d4ed8;"></i>
+                    <strong>Relación de Pertenencia del Comercio:</strong>
+                    <span id="textoComercioVinculado"></span>
+                </div>
+                <div class="pertenencia-grid">
+                    <div class="pertenencia-item">
+                        <strong>Representante de este Comercio</strong>
+                        <div id="infoRepPertenencia">Sin representante cargado para este {{ region.fiscal_corto if region is defined else 'CUIT' }}.</div>
+                    </div>
+                    <div class="pertenencia-item">
+                        <strong>Clientes de este Comercio (clic para cargar)</strong>
+                        <div id="infoClientesPertenencia">Sin clientes asociados a este {{ region.fiscal_corto if region is defined else 'CUIT' }}.</div>
+                        <div id="listaClientesChips" class="clientes-chips"></div>
+                    </div>
+                </div>
+            </div>
+
+            <form action="{{ url_for('registrar') }}" method="POST" enctype="multipart/form-data" id="formRegistro">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="accion" id="accionInput" value="guardar">
+                <input type="hidden" name="solapa_activa" id="solapaActivaInput" value="{{ solapa_activa or 'comercio' }}">
+
+                <!-- SOLAPA 1: COMERCIO -->
+                <div class="tab-panel active" id="panelComercio">
+                    <div class="form-grid">
+                        <div class="form-group full">
+                            <label for="cuit">{{ region.fiscal_corto if region is defined else 'CUIT' }} <span class="req">*</span></label>
+                            <input type="text" id="cuit" name="cuit" placeholder="{{ t('fiscal_placeholder') if t is defined else 'Ej: 30-71234567-9' }}" value="{{ form_data.get('cuit') or cuit_sesion or '' }}" autocomplete="off">
+                            <div id="msgCuit" class="status-msg"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="razonsocial">Razón Social <span class="req">*</span></label>
+                            <input type="text" id="razonsocial" name="razonsocial" placeholder="Ej: Salud del Sur S.R.L." value="{{ form_data.get('razonsocial', '') }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="nombrecomercial">Nombre Comercial <span class="req">*</span></label>
+                            <input type="text" id="nombrecomercial" name="nombrecomercial" placeholder="Ej: Centro Médico Sur" value="{{ form_data.get('nombrecomercial', '') }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="rubro">{{ t('rubros') if t is defined else 'Rubro' }}</label>
+                            <select id="rubro" name="rubro" onchange="actualizarSubrubros()">
+                                <option value="Médico">Médico</option>
+                                <option value="Restaurantes">Restaurantes</option>
+                                <option value="Comercios y Tiendas">Comercios y Tiendas</option>
+                                <option value="Automotor">Automotor</option>
+                                <option value="Hogar y Servicios">Hogar y Servicios</option>
+                                <option value="Turismo">Turismo</option>
+                                <option value="Salud">Salud</option>
+                                <option value="Educación">Educación</option>
+                                <option value="Entretenimiento">Entretenimiento</option>
+                                <option value="Tecnología">Tecnología</option>
+                                <option value="Servicios Profesionales">Servicios Profesionales</option>
+                                <option value="Belleza y Cuidado Personal">Belleza y Cuidado Personal</option>
+                                <option value="Mascotas">Mascotas</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="subrubro">Especialidad / Subrubro</label>
+                            <select id="subrubro" name="subrubro"></select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="direccion">Dirección Legal</label>
+                            <input type="text" id="direccion" name="direccion" placeholder="Calle y número" value="{{ form_data.get('direccion', '') }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="direccioncomercial">Dirección Comercial (pública)</label>
+                            <input type="text" id="direccioncomercial" name="direccioncomercial" placeholder="{{ t('dir_placeholder') if t is defined else 'Ej: Av. Hipólito Yrigoyen 4520, Lanús' }}" value="{{ form_data.get('direccioncomercial', '') }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="entrecalle1">Entre Calle 1</label>
+                            <input type="text" id="entrecalle1" name="entrecalle1" placeholder="Ej: Sitio de Montevideo" value="{{ form_data.get('entrecalle1', '') }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="entrecalle2">Entre Calle 2</label>
+                            <input type="text" id="entrecalle2" name="entrecalle2" placeholder="Ej: Cnel. Lynch" value="{{ form_data.get('entrecalle2', '') }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="dias_atencion">Días de Atención</label>
+                            <input type="text" id="dias_atencion" name="dias_atencion" placeholder="Ej: Lun a Sáb" value="{{ form_data.get('dias_atencion', 'Lun a Sáb') }}">
+                        </div>
+
+                        <div class="form-group" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                            <div class="form-group">
+                                <label for="horario_apertura">Apertura</label>
+                                <input type="time" id="horario_apertura" name="horario_apertura" value="{{ form_data.get('horario_apertura', '09:00') }}">
+                            </div>
+                            <div class="form-group">
+                                <label for="horario_cierre">Cierre</label>
+                                <input type="time" id="horario_cierre" name="horario_cierre" value="{{ form_data.get('horario_cierre', '19:00') }}">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="telefonos">Teléfonos fijos</label>
+                            <input type="text" id="telefonos" name="telefonos" placeholder="Ej: 11-4240-1122" value="{{ form_data.get('telefonos', '') }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="celular">Celular</label>
+                            <input type="text" id="celular" name="celular" placeholder="Ej: 11-5566-7788" value="{{ form_data.get('celular', '') }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="whatsapp">WhatsApp (con código país, sin +)</label>
+                            <input type="text" id="whatsapp" name="whatsapp" placeholder="{{ t('wsp_placeholder') if t is defined else 'Ej: 5491142401122' }}" value="{{ form_data.get('whatsapp', '') }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="mail">Correo electrónico del Comercio</label>
+                            <input type="email" id="mail" name="mail" placeholder="contacto@negocio.com" value="{{ form_data.get('mail', '') }}">
+                        </div>
+
+                        <div class="form-group full">
+                            <label for="paginaweb">Página Web / Red Social</label>
+                            <input type="url" id="paginaweb" name="paginaweb" placeholder="https://www.tunegocio.com" value="{{ form_data.get('paginaweb', '') }}">
+                        </div>
+
+                        <!-- Subida múltiple desde PC o URLs para Fotos / Flyers -->
+                        <div class="form-group media-card-box">
+                            <label for="foto_archivo"><i class="fa-regular fa-images"></i> Fotos / Flyers desde PC (puedes elegir varias)</label>
+                            <input type="file" id="foto_archivo" name="foto_archivo" accept="image/*" multiple>
+                            <label for="foto_url" style="font-size:0.78rem; color:#475569;">URLs o rutas de imágenes (separadas por coma o salto de línea):</label>
+                            <textarea id="foto_url" name="foto_url" placeholder="https://.../foto1.jpg, https://.../foto2.jpg o /static/uploads/...">{{ form_data.get('foto_url', '') }}</textarea>
+                        </div>
+
+                        <!-- Subida múltiple desde PC o URLs para Videos -->
+                        <div class="form-group media-card-box">
+                            <label for="video_archivo"><i class="fa-solid fa-film"></i> Videos Promocionales desde PC (puedes elegir varios)</label>
+                            <input type="file" id="video_archivo" name="video_archivo" accept="video/mp4,video/webm,video/ogg,video/quicktime" multiple>
+                            <label for="video_url" style="font-size:0.78rem; color:#475569;">Enlaces de YouTube o URLs de video (separados por coma o salto de línea):</label>
+                            <textarea id="video_url" name="video_url" placeholder="https://www.youtube.com/watch?v=..., /static/uploads/video2.mp4">{{ form_data.get('video_url', '') }}</textarea>
+                        </div>
+
+                        <!-- Upgrade / Renovación de Clasificación con PayPal -->
+                        <div id="bloquePagoPayPal" class="paypal-upgrade-box">
+                            <div class="paypal-upgrade-top">
+                                <h3><i class="fa-brands fa-paypal" style="color:#0070ba;"></i> Ascender o Renovar Clasificación con PayPal</h3>
+                                <span id="etiquetaPlanActualPP" class="plan-actual-pill">PLAN STANDAR</span>
+                            </div>
+
+                            <div class="paypal-controls-row">
+                                <select id="selectPlanPayPal" onchange="actualizarResumenPrecioPayPal()">
+                                    <option value="destacado">Plan Destacado — $15.00 USD</option>
+                                    <option value="premium">Plan Premium — $30.00 USD</option>
+                                </select>
+
+                                <button type="button" id="btnPagarPayPal" class="btn-paypal" onclick="iniciarPagoPayPal()">
+                                    <i class="fa-brands fa-paypal"></i> <span id="textoBtnPayPal">Pagar $15.00 USD con PayPal</span>
+                                </button>
+                            </div>
+
+                            <p id="hintPayPal" class="paypal-hint">
+                                Al confirmar el pago, se actualiza automáticamente tu clasificación en NoxurMark y se habilita la carga de publicidad en portada.
+                            </p>
+                        </div>
+
+                        <!-- Publicidad en Portada (exclusivo comercios Destacado y Premium) -->
+                        <div id="bloquePublicidadPlan" class="portada-plan-box">
+                            <div class="portada-plan-header">
+                                <h3><i class="fa-solid fa-bullhorn"></i> Publicidad en Portada (hasta 10 fotos y 2 videos)</h3>
+                                <span id="etiquetaPlanPortada" class="portada-plan-badge">DESTACADO / PREMIUM</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="pub_titulo">Título en Portada</label>
+                                <input type="text" id="pub_titulo" name="pub_titulo" placeholder="Título de tu placa en portada" value="{{ form_data.get('pub_titulo', '') }}">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="pub_temporada">Temporada / Etiqueta</label>
+                                <input type="text" id="pub_temporada" name="pub_temporada" placeholder="Ej: Navidad, Verano, Promos" value="{{ form_data.get('pub_temporada', 'Destacados') }}">
+                            </div>
+
+                            <div class="form-group full">
+                                <label for="pub_subtitulo">Descripción / Subtítulo en Portada</label>
+                                <input type="text" id="pub_subtitulo" name="pub_subtitulo" placeholder="Texto breve que acompaña la publicidad en portada" value="{{ form_data.get('pub_subtitulo', '') }}">
+                            </div>
+
+                            <div class="form-group media-card-box">
+                                <label for="pub_fotos_archivo"><i class="fa-regular fa-images"></i> Fotos de Portada desde PC (máx. 10)</label>
+                                <input type="file" id="pub_fotos_archivo" name="pub_fotos_archivo" accept="image/*" multiple>
+                                <label for="pub_fotos_url" style="font-size:0.78rem; color:#475569;">URLs o rutas de fotos (hasta 10, separadas por coma o salto de línea):</label>
+                                <textarea id="pub_fotos_url" name="pub_fotos_url" placeholder="/static/uploads/foto1.jpg, /static/uploads/foto2.jpg...">{{ form_data.get('pub_fotos_url', '') }}</textarea>
+                            </div>
+
+                            <div class="form-group media-card-box">
+                                <label for="pub_videos_archivo"><i class="fa-solid fa-film"></i> Videos de Portada desde PC (máx. 2)</label>
+                                <input type="file" id="pub_videos_archivo" name="pub_videos_archivo" accept="video/mp4,video/webm,video/ogg,video/quicktime" multiple>
+                                <label for="pub_videos_url" style="font-size:0.78rem; color:#475569;">URLs o rutas de videos (hasta 2, separadas por coma o salto de línea):</label>
+                                <textarea id="pub_videos_url" name="pub_videos_url" placeholder="https://www.youtube.com/watch?v=... o /static/uploads/video1.mp4">{{ form_data.get('pub_videos_url', '') }}</textarea>
+                            </div>
+                        </div>
+
+                        <div class="form-group full">
+                            <label for="resumen_oferta">Resumen de lo que ofrece el Comercio</label>
+                            <textarea id="resumen_oferta" name="resumen_oferta" placeholder="Ej: Implantes, ortodoncia, estética dental y turnos programados.">{{ form_data.get('resumen_oferta', '') }}</textarea>
+                        </div>
+
+                        <div class="form-group full">
+                            <div class="label-row">
+                                <label for="mensaje_ia_wsp">Mensaje Automático para WhatsApp (Asistente / Info)</label>
+                                <button type="button" class="btn-auto-ia" onclick="generarMensajeAutoWsp()">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> Generar mensaje automático
+                                </button>
+                            </div>
+                            <textarea id="mensaje_ia_wsp" name="mensaje_ia_wsp" placeholder="Mensaje que se enviará por WhatsApp cuando el cliente pida información...">{{ form_data.get('mensaje_ia_wsp', '') }}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="nav-solapa-bar solo-derecha">
+                        <button type="button" class="btn-step" onclick="mostrarSolapa('representante')">
+                            Siguiente: Datos del Representante <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SOLAPA 2: REPRESENTANTE -->
+                <div class="tab-panel" id="panelRepresentante">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="rep_dni">{{ region.doc_corto if region is defined else 'DNI' }} <span class="req">*</span></label>
+                            <input type="text" id="rep_dni" name="rep_dni" placeholder="{{ t('doc_placeholder') if t is defined else 'Ej: 28456789' }}" value="{{ form_data.get('rep_dni', '') }}" autocomplete="off">
+                            <div id="msgDni" class="status-msg"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="rep_telefono">Teléfono del Representante</label>
+                            <input type="text" id="rep_telefono" name="rep_telefono" placeholder="Ej: 11-4455-6677" value="{{ form_data.get('rep_telefono', '') }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="rep_apellidos">Apellidos <span class="req">*</span></label>
+                            <input type="text" id="rep_apellidos" name="rep_apellidos" placeholder="Ej: Gómez" value="{{ form_data.get('rep_apellidos', '') }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="rep_nombres">Nombres <span class="req">*</span></label>
+                            <input type="text" id="rep_nombres" name="rep_nombres" placeholder="Ej: Martín Eduardo" value="{{ form_data.get('rep_nombres', '') }}">
+                        </div>
+
+                        <div class="form-group full">
+                            <label for="rep_direccion">Dirección Particular</label>
+                            <input type="text" id="rep_direccion" name="rep_direccion" placeholder="Calle, número y localidad" value="{{ form_data.get('rep_direccion', '') }}">
+                        </div>
+
+                        <div class="form-group full">
+                            <label for="rep_mail">Correo electrónico del Representante</label>
+                            <input type="email" id="rep_mail" name="rep_mail" placeholder="representante@correo.com" value="{{ form_data.get('rep_mail', '') }}">
+                        </div>
+                    </div>
+
+                    <div class="nav-solapa-bar">
+                        <button type="button" class="btn-step" onclick="mostrarSolapa('comercio')">
+                            <i class="fa-solid fa-arrow-left"></i> Volver a Comercio
+                        </button>
+                        <button type="button" class="btn-step" onclick="mostrarSolapa('cliente')">
+                            Siguiente: Clientes (Turnos) <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SOLAPA 3: CLIENTES PARA TOMAR TURNO -->
+                <div class="tab-panel" id="panelCliente">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="cli_cuit">{{ region.fiscal_corto if region is defined else 'CUIT' }} del Comercio Vinculado</label>
+                            <input type="text" id="cli_cuit" name="cli_cuit" placeholder="Se toma del comercio activo ({{ t('fiscal_placeholder') if t is defined else 'Ej: 30-71234567-9' }})" value="{{ form_data.get('cli_cuit') or cuit_sesion or '' }}" autocomplete="off">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cli_dni">{{ region.doc_corto if region is defined else 'DNI' }} del Cliente <span class="req">*</span></label>
+                            <input type="text" id="cli_dni" name="cli_dni" placeholder="{{ t('doc_placeholder') if t is defined else 'Ej: 35123456' }}" value="{{ form_data.get('cli_dni', '') }}" autocomplete="off">
+                            <div id="msgCliDni" class="status-msg"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cli_apellidos">Apellidos <span class="req">*</span></label>
+                            <input type="text" id="cli_apellidos" name="cli_apellidos" placeholder="Ej: Pérez" value="{{ form_data.get('cli_apellidos', '') }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cli_nombres">Nombres <span class="req">*</span></label>
+                            <input type="text" id="cli_nombres" name="cli_nombres" placeholder="Ej: Laura Sofía" value="{{ form_data.get('cli_nombres', '') }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cli_telefonos">Teléfonos / WhatsApp</label>
+                            <input type="text" id="cli_telefonos" name="cli_telefonos" placeholder="Ej: 11-5544-3322" value="{{ form_data.get('cli_telefonos', '') }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cli_mail">Correo electrónico</label>
+                            <input type="email" id="cli_mail" name="cli_mail" placeholder="cliente@correo.com" value="{{ form_data.get('cli_mail', '') }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cli_clave">Clave de Acceso / Turnos</label>
+                            <input type="password" id="cli_clave" name="cli_clave" placeholder="Clave para gestionar turnos" value="{{ form_data.get('cli_clave', '') }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cli_direccion">Dirección</label>
+                            <input type="text" id="cli_direccion" name="cli_direccion" placeholder="Calle, número y localidad" value="{{ form_data.get('cli_direccion', '') }}">
+                        </div>
+                    </div>
+
+                    <!-- Tabla dinámica de clientes registrados en el comercio -->
+                    <div class="tabla-clientes-wrap">
+                        <div class="tabla-clientes-header">
+                            <span><i class="fa-solid fa-users"></i> Clientes registrados en este comercio</span>
+                            <span id="contadorTablaClientes">0 clientes</span>
+                        </div>
+                        <div style="overflow-x:auto;">
+                            <table class="tabla-clientes">
+                                <thead>
+                                    <tr>
+                                        <th>{{ region.fiscal_corto if region is defined else 'CUIT' }}</th>
+                                        <th>{{ region.doc_corto if region is defined else 'DNI' }}</th>
+                                        <th>Apellidos y Nombres</th>
+                                        <th>Teléfonos</th>
+                                        <th>Correo</th>
+                                        <th>Turnos</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cuerpoTablaClientes">
+                                    <tr>
+                                        <td colspan="6" style="text-align:center; color:#64748b; padding:16px;">
+                                            Ingresá o seleccioná un {{ region.fiscal_corto if region is defined else 'CUIT' }} para ver los clientes de este comercio.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="nav-solapa-bar solo-derecha">
+                        <button type="button" class="btn-step" onclick="mostrarSolapa('representante')">
+                            <i class="fa-solid fa-arrow-left"></i> Volver a Representante
+                        </button>
+                    </div>
+                </div>
+
+                <!-- BARRA DE BOTONES: GUARDAR, MODIFICAR, ELIMINAR Y REGRESAR -->
+                <div class="crud-actions-bar">
+                    <a href="/" class="btn-crud btn-regresar">
+                        <i class="fa-solid fa-arrow-left"></i> {{ t('regresar_inicio') if t is defined else 'Regresar a Página Inicial' }}
+                    </a>
+
+                    <div class="crud-buttons">
+                        <button type="button" class="btn-crud btn-guardar" onclick="enviarFormulario('guardar')">
+                            <i class="fa-solid fa-floppy-disk"></i> {{ t('guardar') if t is defined else 'Guardar' }}
+                        </button>
+                        <button type="button" class="btn-crud btn-modificar" onclick="enviarFormulario('modificar')">
+                            <i class="fa-solid fa-pen-to-square"></i> {{ t('modificar') if t is defined else 'Modificar' }}
+                        </button>
+                        <button type="button" class="btn-crud btn-eliminar" onclick="enviarFormulario('eliminar')">
+                            <i class="fa-solid fa-trash-can"></i> {{ t('eliminar') if t is defined else 'Eliminar' }}
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal centrado con botón Aceptar -->
+    <div id="modalCentroMensaje" class="modal-centro-backdrop {% if mensaje %}abierto{% endif %}" role="dialog" aria-modal="true">
+        <div class="modal-centro-card">
+            <i class="fa-solid fa-circle-check"></i>
+            <h3>Operación realizada</h3>
+            <p id="textoModalCentro">{{ mensaje or '' }}</p>
+            <button type="button" id="btnAceptarModalCentro" class="btn-aceptar-modal">Aceptar</button>
+        </div>
+    </div>
+
+    <!-- Ventana flotante informativa: Turnos solicitados por el cliente -->
+    <div id="modalTurnosCliente" class="modal-centro-backdrop" role="dialog" aria-modal="true" aria-labelledby="tituloModalTurnosCli">
+        <div class="modal-centro-card" style="max-width: 680px; text-align: left;">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:12px;">
+                <div>
+                    <h3 id="tituloModalTurnosCli" style="margin-bottom:4px;">
+                        <i class="fa-solid fa-calendar-days" style="color:#2563eb;"></i> Turnos de <span id="nombreModalTurnosCli">Cliente</span>
+                    </h3>
+                    <p id="subModalTurnosCli" style="margin:0; font-size:0.84rem; color:#475569;"></p>
+                </div>
+                <button type="button" id="btnAlternarHistorialCli" style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:7px 12px; border-radius:8px; font-size:0.82rem; font-weight:700; cursor:pointer; white-space:nowrap;">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Ver historial completo
+                </button>
+            </div>
+
+            <div id="estadoCargaTurnosCli" style="padding:12px; font-size:0.88rem; color:#475569;">Cargando turnos...</div>
+
+            <div id="contenedorTablaTurnosCli" style="display:none; max-height:360px; overflow:auto; border:1px solid #e2e8f0; border-radius:10px; margin-bottom:16px;">
+                <table class="tabla-clientes">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Hora</th>
+                            <th>Servicio / Consulta</th>
+                            <th>Comercio</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpoTablaTurnosCli"></tbody>
+                </table>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end;">
+                <button type="button" id="btnCerrarModalTurnosCli" class="btn-aceptar-modal">Aceptar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token or "" }}';
+        const LABEL_DOC = {{ (region.doc_corto if region is defined else 'DNI') | tojson }};
+        const LABEL_FISCAL = {{ (region.fiscal_corto if region is defined else 'CUIT') | tojson }};
+        const MSG_DOC_DISPONIBLE = {{ t('doc_disponible') | tojson if t is defined else 'DNI disponible para registrar.' }};
+        const MSG_FISCAL_DISPONIBLE = {{ t('fiscal_disponible') | tojson if t is defined else 'CUIT disponible para registrar.' }};
+
+        function postJsonCsrf(url, payload) {
+            return fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': CSRF_TOKEN
+                },
+                body: JSON.stringify({ ...payload, csrf_token: CSRF_TOKEN })
+            });
+        }
+
+        let configPayPal = {
+            currency: 'USD',
+            precios: { destacado: '15.00', premium: '30.00' },
+            configurado: false
+        };
+        let comercioExisteActual = false;
+        let publicidadPortadaActual = null;
+
+        async function cargarConfigPayPal() {
+            try {
+                const resp = await fetch('/api/pagos/paypal/config');
+                const data = await resp.json();
+                if (data.ok) {
+                    configPayPal = data;
+                    actualizarResumenPrecioPayPal();
+                }
+            } catch (e) {
+                console.warn('No se pudo cargar config de PayPal:', e);
+            }
+        }
+
+        function actualizarResumenPrecioPayPal() {
+            const sel = document.getElementById('selectPlanPayPal');
+            const plan = sel.value || 'destacado';
+            const monto = (configPayPal.precios && configPayPal.precios[plan]) || (plan === 'premium' ? '30.00' : '15.00');
+            const moneda = configPayPal.currency || 'USD';
+
+            sel.options[0].textContent = `Plan Destacado — $${(configPayPal.precios && configPayPal.precios.destacado) || '15.00'} ${moneda}`;
+            sel.options[1].textContent = `Plan Premium — $${(configPayPal.precios && configPayPal.precios.premium) || '30.00'} ${moneda}`;
+            document.getElementById('textoBtnPayPal').textContent = `Pagar $${monto} ${moneda} con PayPal`;
+        }
+
+        function mostrarModalAviso(texto) {
+            document.getElementById('textoModalCentro').textContent = texto;
+            document.getElementById('modalCentroMensaje').classList.add('abierto');
+        }
+
+        async function iniciarPagoPayPal() {
+            const cuit = document.getElementById('cuit').value.trim();
+            if (!cuit || !comercioExisteActual) {
+                alert(`Primero guardá o buscá un comercio registrado por ${LABEL_FISCAL} para ascender su clasificación.`);
+                return;
+            }
+
+            const plan = document.getElementById('selectPlanPayPal').value;
+            const btn = document.getElementById('btnPagarPayPal');
+            btn.disabled = true;
+
+            try {
+                const respOrden = await postJsonCsrf('/api/pagos/paypal/crear-orden', { cuit, plan });
+                const ordenData = await respOrden.json();
+                if (!ordenData.ok) {
+                    alert(ordenData.error || 'No se pudo iniciar la orden de PayPal.');
+                    return;
+                }
+
+                let simulado = Boolean(ordenData.simulado);
+                if (simulado) {
+                    const okSim = confirm(
+                        `Modo prueba PayPal (sin credenciales Live/Sandbox configuradas):\n` +
+                        `Comercio: ${ordenData.comercio || cuit}\n` +
+                        `Plan: ${plan.toUpperCase()}\n` +
+                        `Monto: $${ordenData.monto} ${ordenData.moneda}\n\n` +
+                        `¿Confirmar pago simulado para activar el plan?`
+                    );
+                    if (!okSim) return;
+                }
+
+                const respCaptura = await postJsonCsrf('/api/pagos/paypal/capturar-orden', {
+                    order_id: ordenData.order_id,
+                    cuit,
+                    plan,
+                    simulado
+                });
+                const capData = await respCaptura.json();
+                if (!capData.ok) {
+                    alert(capData.error || 'No se pudo confirmar el pago.');
+                    return;
+                }
+
+                actualizarBloquePublicidadPlan(plan, publicidadPortadaActual);
+                mostrarModalAviso(capData.mensaje || `Plan actualizado a ${plan.toUpperCase()}.`);
+            } catch (err) {
+                alert('Error de comunicación con el servidor de pagos.');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        const subrubrosPorRubro = {
+            'Médico': ['Psicólogo', 'Odontólogo', 'Clínica Dental', 'Pediatra', 'Cardiólogo', 'Clínica Médica', 'Kinesiología', 'Laboratorio', 'Clínica Dermatólogica', 'Óptica'],
+            'Restaurantes': ['Sushi', 'Comida Rápida', 'Pastas', 'Mexicana', 'Parrilla', 'Pizzería', 'Cafetería'],
+            'Comercios y Tiendas': ['Indumentaria', 'Calzado', 'Ferretería', 'Librería', 'Electrónica', 'Mascotas'],
+            'Automotor': ['Mecánica', 'Vulcanizadora', 'Gomería', 'Lavadero', 'Electricidad del Automotor', 'Repuestos', 'Lavadero de Autos'],
+            'Hogar y Servicios': ['Plomería', 'Electricista', 'Cerrajería', 'Mudanzas', 'Estudio Contable', 'Inmobiliaria', 'Lavandería de Ropa', 'Mudanzas y Fletes'],
+            'Turismo': ['Hoteles', 'Hostal', 'Centros Turísticos'],
+            'Salud': ['Gimnasio', 'Dietetica', 'Nutricionista', 'Fisioterapia', 'Spa', 'Masajes'],
+            'Educación': ['Academia', 'Clases Particulares', 'Cursos Online', 'Escuela de Idiomas'],
+            'Entretenimiento': ['Cine', 'Teatro', 'Conciertos', 'Eventos Deportivos', 'Parques de Diversión'],
+            'Tecnología': ['Reparación de Computadoras', 'Desarrollo Web', 'Soporte Técnico', 'Venta de Accesorios'],
+            'Servicios Profesionales': ['Abogado', 'Inmobiliaria', 'Ingeniero', 'Arquitecto', 'Diseñador Gráfico', 'Consultoría Empresarial'],
+            'Belleza y Cuidado Personal': ['Peluquería', 'Estética', 'Manicura', 'Maquillaje Profesional', 'Spa de Belleza'],
+            'Mascotas': ['Veterinaria', 'Peluquería para Mascotas', 'Adiestramiento', 'Alimentación Especializada']
+        };
+
+        function actualizarSubrubros(subrubroSeleccionado = '') {
+            const rubroSelect = document.getElementById('rubro');
+            const subrubroSelect = document.getElementById('subrubro');
+            const lista = subrubrosPorRubro[rubroSelect.value] || [];
+
+            subrubroSelect.innerHTML = '';
+            lista.forEach(sub => {
+                const opt = document.createElement('option');
+                opt.value = sub;
+                opt.textContent = sub;
+                if (sub === subrubroSeleccionado) {
+                    opt.selected = true;
+                }
+                subrubroSelect.appendChild(opt);
+            });
+        }
+
+        function generarMensajeAutoWsp() {
+            const nombre = document.getElementById('nombrecomercial').value.trim() || 'este comercio';
+            const rubro = document.getElementById('rubro').value.trim();
+            const subrubro = document.getElementById('subrubro').value.trim();
+            const resumen = document.getElementById('resumen_oferta').value.trim();
+            const categoria = subrubro ? `${rubro} - ${subrubro}` : rubro;
+
+            const detalleOferta = resumen
+                ? ` Me gustaría recibir información y consultar sobre: ${resumen}`
+                : ' Quisiera solicitar más información, disponibilidad y condiciones.';
+
+            document.getElementById('mensaje_ia_wsp').value =
+                `Hola! Vi ${nombre} (${categoria}) en NoxurMark.${detalleOferta}`;
+        }
+
+        function mostrarSolapa(solapa) {
+            const panelComercio = document.getElementById('panelComercio');
+            const panelRep = document.getElementById('panelRepresentante');
+            const panelCli = document.getElementById('panelCliente');
+
+            const btnComercio = document.getElementById('tabBtnComercio');
+            const btnRep = document.getElementById('tabBtnRepresentante');
+            const btnCli = document.getElementById('tabBtnCliente');
+
+            panelComercio.classList.remove('active');
+            panelRep.classList.remove('active');
+            panelCli.classList.remove('active');
+
+            btnComercio.classList.remove('active');
+            btnRep.classList.remove('active');
+            btnCli.classList.remove('active');
+
+            if (solapa === 'representante') {
+                panelRep.classList.add('active');
+                btnRep.classList.add('active');
+            } else if (solapa === 'cliente') {
+                panelCli.classList.add('active');
+                btnCli.classList.add('active');
+                const cuitComercio = document.getElementById('cuit').value.trim();
+                const inputCliCuit = document.getElementById('cli_cuit');
+                if (cuitComercio && !inputCliCuit.value.trim()) {
+                    inputCliCuit.value = cuitComercio;
+                }
+            } else {
+                panelComercio.classList.add('active');
+                btnComercio.classList.add('active');
+            }
+
+            document.getElementById('solapaActivaInput').value = solapa;
+        }
+
+        function actualizarBloquePublicidadPlan(plan, pubData) {
+            const box = document.getElementById('bloquePublicidadPlan');
+            const badge = document.getElementById('etiquetaPlanPortada');
+            const ppBox = document.getElementById('bloquePagoPayPal');
+            const ppBadge = document.getElementById('etiquetaPlanActualPP');
+            const pNorm = (plan || 'standar').trim().toLowerCase();
+
+            if (comercioExisteActual) {
+                ppBox.classList.add('visible');
+                ppBadge.textContent = `PLAN ACTUAL: ${pNorm.toUpperCase()}`;
+                const selPlan = document.getElementById('selectPlanPayPal');
+                if (pNorm === 'destacado') {
+                    selPlan.value = 'premium';
+                }
+                actualizarResumenPrecioPayPal();
+            } else {
+                ppBox.classList.remove('visible');
+            }
+
+            if (pNorm === 'destacado' || pNorm === 'premium') {
+                box.classList.add('visible');
+                badge.textContent = `PLAN ${pNorm.toUpperCase()}`;
+
+                if (pubData) {
+                    document.getElementById('pub_titulo').value = pubData.titulo || '';
+                    document.getElementById('pub_subtitulo').value = pubData.subtitulo || '';
+                    document.getElementById('pub_temporada').value = pubData.temporada || 'Destacados';
+                    document.getElementById('pub_fotos_url').value = pubData.imagen_url || '';
+                    document.getElementById('pub_videos_url').value = pubData.video_url || '';
+                } else if (!document.getElementById('pub_titulo').value.trim()) {
+                    document.getElementById('pub_titulo').value = document.getElementById('nombrecomercial').value.trim();
+                }
+            } else {
+                box.classList.remove('visible');
+            }
+        }
+
+        function cargarClienteEnFormulario(cli) {
+            document.getElementById('cli_cuit').value = cli.cuit || document.getElementById('cuit').value.trim();
+            document.getElementById('cli_dni').value = cli.dni || '';
+            document.getElementById('cli_apellidos').value = cli.apellidos || '';
+            document.getElementById('cli_nombres').value = cli.nombres || '';
+            document.getElementById('cli_telefonos').value = cli.telefonos || '';
+            document.getElementById('cli_mail').value = cli.mail || '';
+            document.getElementById('cli_clave').value = cli.clave || '';
+            document.getElementById('cli_direccion').value = cli.direccion || '';
+            mostrarSolapa('cliente');
+        }
+
+        let clienteModalActual = null;
+        let viendoHistorialCompleto = false;
+
+        async function abrirModalTurnosCliente(cli, verTodos = false) {
+            clienteModalActual = cli;
+            viendoHistorialCompleto = verTodos;
+
+            const nombreCompleto = `${cli.apellidos || ''}, ${cli.nombres || ''}`.trim() || `${LABEL_DOC} ${cli.dni}`;
+            document.getElementById('nombreModalTurnosCli').textContent = nombreCompleto;
+            document.getElementById('subModalTurnosCli').textContent = `${LABEL_DOC}: ${cli.dni || ''} · Vista informativa`;
+            document.getElementById('estadoCargaTurnosCli').style.display = 'block';
+            document.getElementById('estadoCargaTurnosCli').textContent = 'Consultando turnos...';
+            document.getElementById('contenedorTablaTurnosCli').style.display = 'none';
+            document.getElementById('modalTurnosCliente').classList.add('abierto');
+
+            const cuitRef = encodeURIComponent(document.getElementById('cuit').value.trim() || cli.cuit || '');
+            const paramTodos = verTodos ? '1' : '0';
+
+            try {
+                const resp = await fetch(`/api/clientes/${encodeURIComponent(cli.dni)}/turnos?todos=${paramTodos}&cuit=${cuitRef}`);
+                const data = await resp.json();
+
+                const tbody = document.getElementById('cuerpoTablaTurnosCli');
+                const btnHist = document.getElementById('btnAlternarHistorialCli');
+
+                if (!data.ok || !Array.isArray(data.turnos) || data.turnos.length === 0) {
+                    document.getElementById('estadoCargaTurnosCli').textContent = 'Esta persona no tiene turnos registrados.';
+                    btnHist.style.display = 'none';
+                    return;
+                }
+
+                document.getElementById('estadoCargaTurnosCli').style.display = 'none';
+                document.getElementById('contenedorTablaTurnosCli').style.display = 'block';
+
+                const etiquetaRango = verTodos
+                    ? `Historial completo (${data.total} turno(s) en total)`
+                    : `Últimos ${data.turnos.length} turno(s) solicitados (de ${data.total} en total)`;
+                document.getElementById('subModalTurnosCli').textContent = `${LABEL_DOC}: ${cli.dni} · ${etiquetaRango}`;
+
+                if (data.total > 10) {
+                    btnHist.style.display = 'inline-flex';
+                    btnHist.innerHTML = verTodos
+                        ? '<i class="fa-solid fa-list-ol"></i> Ver últimos 10'
+                        : '<i class="fa-solid fa-clock-rotate-left"></i> Ver historial completo';
+                } else {
+                    btnHist.style.display = 'none';
+                }
+
+                tbody.innerHTML = '';
+                data.turnos.forEach(t => {
+                    const tr = document.createElement('tr');
+                    tr.style.cursor = 'default';
+                    tr.innerHTML = `
+                        <td>${t.fecha || ''}</td>
+                        <td><strong>${t.hora || ''}</strong></td>
+                        <td>${t.servicio_consulta || t.subrubro || t.rubro || 'Consulta'}</td>
+                        <td>${t.nombre_comercio || t.cuit_comercio || ''}</td>
+                        <td><strong>${t.estado || 'Pendiente'}</strong></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } catch (err) {
+                document.getElementById('estadoCargaTurnosCli').textContent = 'Error al cargar los turnos de este cliente.';
+            }
+        }
+
+        document.getElementById('btnAlternarHistorialCli').addEventListener('click', () => {
+            if (clienteModalActual) {
+                abrirModalTurnosCliente(clienteModalActual, !viendoHistorialCompleto);
+            }
+        });
+
+        document.getElementById('btnCerrarModalTurnosCli').addEventListener('click', () => {
+            document.getElementById('modalTurnosCliente').classList.remove('abierto');
+        });
+
+        function renderizarTablaClientes(clientesLista) {
+            const tbody = document.getElementById('cuerpoTablaClientes');
+            const contador = document.getElementById('contadorTablaClientes');
+
+            if (!Array.isArray(clientesLista) || clientesLista.length === 0) {
+                contador.textContent = '0 clientes';
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align:center; color:#64748b; padding:16px;">
+                            No hay clientes registrados para este comercio.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            contador.textContent = `${clientesLista.length} cliente(s)`;
+            tbody.innerHTML = '';
+
+            clientesLista.forEach(cli => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${cli.cuit || ''}</td>
+                    <td><strong>${cli.dni || ''}</strong></td>
+                    <td>${cli.apellidos || ''}, ${cli.nombres || ''}</td>
+                    <td>${cli.telefonos || ''}</td>
+                    <td>${cli.mail || ''}</td>
+                    <td>
+                        <button type="button" class="btn-step" style="padding:5px 10px; font-size:0.78rem;">
+                            <i class="fa-solid fa-calendar-check"></i> Turnos
+                        </button>
+                    </td>
+                `;
+                tr.querySelector('button').onclick = (ev) => {
+                    ev.stopPropagation();
+                    abrirModalTurnosCliente(cli, false);
+                };
+                tr.onclick = () => cargarClienteEnFormulario(cli);
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderizarPertenencia(comercio, rep, clientesLista) {
+            const banner = document.getElementById('bannerPertenencia');
+            const textoCom = document.getElementById('textoComercioVinculado');
+            const infoRep = document.getElementById('infoRepPertenencia');
+            const infoCli = document.getElementById('infoClientesPertenencia');
+            const chipsDiv = document.getElementById('listaClientesChips');
+
+            textoCom.textContent = `${comercio.nombrecomercial} (${LABEL_FISCAL}: ${comercio.cuit})`;
+
+            if (rep) {
+                infoRep.innerHTML = `<strong>${rep.apellidos}, ${rep.nombres}</strong> · ${LABEL_DOC}: ${rep.dni}${rep.telefono ? ' · Tel: ' + rep.telefono : ''}`;
+            } else {
+                infoRep.textContent = 'Sin representante asignado a este comercio.';
+            }
+
+            chipsDiv.innerHTML = '';
+            if (Array.isArray(clientesLista) && clientesLista.length > 0) {
+                infoCli.textContent = `${clientesLista.length} cliente(s) pertenecen a este ${LABEL_FISCAL}:`;
+                clientesLista.forEach(cli => {
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = 'cliente-chip';
+                    chip.textContent = `${cli.apellidos}, ${cli.nombres} (${cli.dni})`;
+                    chip.onclick = () => cargarClienteEnFormulario(cli);
+                    chipsDiv.appendChild(chip);
+                });
+            } else {
+                infoCli.textContent = `Sin clientes asociados a este ${LABEL_FISCAL} todavía.`;
+            }
+
+            banner.classList.add('visible');
+            renderizarTablaClientes(clientesLista);
+        }
+
+        function enviarFormulario(accion) {
+            const form = document.getElementById('formRegistro');
+            document.getElementById('accionInput').value = accion;
+            const solapa = document.getElementById('solapaActivaInput').value;
+
+            const cuit = document.getElementById('cuit').value.trim();
+            const cliDni = document.getElementById('cli_dni').value.trim();
+
+            if (accion === 'eliminar') {
+                if (solapa === 'cliente') {
+                    if (!cliDni) {
+                        mostrarSolapa('cliente');
+                        alert(`Ingresá el ${LABEL_DOC} del cliente que deseás eliminar.`);
+                        document.getElementById('cli_dni').focus();
+                        return;
+                    }
+                    if (!confirm(`¿Seguro que querés eliminar al cliente con ${LABEL_DOC} ${cliDni}?`)) {
+                        return;
+                    }
+                } else {
+                    if (!cuit) {
+                        mostrarSolapa('comercio');
+                        alert(`Ingresá el ${LABEL_FISCAL} del comercio que deseás eliminar.`);
+                        document.getElementById('cuit').focus();
+                        return;
+                    }
+                    if (!confirm(`¿Seguro que querés eliminar el comercio con ${LABEL_FISCAL} ${cuit} y su representante?`)) {
+                        return;
+                    }
+                }
+                form.noValidate = true;
+                form.submit();
+                return;
+            }
+
+            form.noValidate = false;
+
+            if (solapa === 'cliente' && !cuit) {
+                const cliApellidos = document.getElementById('cli_apellidos').value.trim();
+                const cliNombres = document.getElementById('cli_nombres').value.trim();
+                if (!cliDni || !cliApellidos || !cliNombres) {
+                    alert(`Completá ${LABEL_DOC}, Apellidos y Nombres del cliente.`);
+                    return;
+                }
+                form.submit();
+                return;
+            }
+
+            const razon = document.getElementById('razonsocial').value.trim();
+            const comercial = document.getElementById('nombrecomercial').value.trim();
+            if (!cuit || !razon || !comercial) {
+                mostrarSolapa('comercio');
+                alert(`Completá ${LABEL_FISCAL}, Razón Social y Nombre Comercial en la solapa del Comercio.`);
+                return;
+            }
+
+            const dni = document.getElementById('rep_dni').value.trim();
+            const apellidos = document.getElementById('rep_apellidos').value.trim();
+            const nombres = document.getElementById('rep_nombres').value.trim();
+            if (!dni || !apellidos || !nombres) {
+                mostrarSolapa('representante');
+                alert(`Completá ${LABEL_DOC}, Apellidos y Nombres en la solapa del Representante.`);
+                return;
+            }
+
+            form.submit();
+        }
+
+        // Búsqueda dinámica de CUIT / RIF / RUT / NIT / CNPJ
+        let timerCuit;
+        const inputCuit = document.getElementById('cuit');
+        const msgCuit = document.getElementById('msgCuit');
+
+        async function verificarCuitDinamico() {
+            const cuit = inputCuit.value.trim();
+            if (cuit.length < 5) {
+                msgCuit.className = 'status-msg';
+                msgCuit.textContent = '';
+                comercioExisteActual = false;
+                publicidadPortadaActual = null;
+                document.getElementById('bannerPertenencia').classList.remove('visible');
+                actualizarBloquePublicidadPlan('standar', null);
+                renderizarTablaClientes([]);
+                return;
+            }
+
+            const inputCliCuit = document.getElementById('cli_cuit');
+            if (!inputCliCuit.value.trim()) {
+                inputCliCuit.value = cuit;
+            }
+
+            try {
+                const resp = await fetch(`/api/buscar_cuit?cuit=${encodeURIComponent(cuit)}`);
+                const data = await resp.json();
+
+                if (data.existe) {
+                    const c = data.comercio;
+                    comercioExisteActual = true;
+                    publicidadPortadaActual = data.publicidad_portada || null;
+                    msgCuit.className = 'status-msg existe';
+                    msgCuit.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> Este ${LABEL_FISCAL} ya existe: el comercio <strong>${c.nombrecomercial}</strong> ya fue registrado. Datos cargados para Modificar o Eliminar.`;
+
+                    document.getElementById('razonsocial').value = c.razonsocial || '';
+                    document.getElementById('nombrecomercial').value = c.nombrecomercial || '';
+                    document.getElementById('direccion').value = c.direccion || '';
+                    document.getElementById('direccioncomercial').value = c.direccioncomercial || '';
+                    document.getElementById('entrecalle1').value = c.entrecalle1 || '';
+                    document.getElementById('entrecalle2').value = c.entrecalle2 || '';
+                    document.getElementById('dias_atencion').value = c.dias_atencion || 'Lun a Sáb';
+                    document.getElementById('horario_apertura').value = c.horario_apertura || '09:00';
+                    document.getElementById('horario_cierre').value = c.horario_cierre || '19:00';
+                    document.getElementById('telefonos').value = c.telefonos || '';
+                    document.getElementById('celular').value = c.celular || '';
+                    document.getElementById('whatsapp').value = c.whatsapp || '';
+                    document.getElementById('mail').value = c.mail || '';
+                    document.getElementById('paginaweb').value = c.paginaweb || '';
+                    document.getElementById('foto_url').value = c.foto_url || '';
+                    document.getElementById('video_url').value = c.video_url || '';
+                    document.getElementById('resumen_oferta').value = c.resumen_oferta || '';
+                    document.getElementById('mensaje_ia_wsp').value = c.mensaje_ia_wsp || '';
+
+                    if (c.rubro) {
+                        document.getElementById('rubro').value = c.rubro;
+                        actualizarSubrubros(c.subrubro || '');
+                    }
+
+                    if (data.representante) {
+                        const r = data.representante;
+                        document.getElementById('rep_dni').value = r.dni || '';
+                        document.getElementById('rep_apellidos').value = r.apellidos || '';
+                        document.getElementById('rep_nombres').value = r.nombres || '';
+                        document.getElementById('rep_direccion').value = r.direccion || '';
+                        document.getElementById('rep_telefono').value = r.telefono || '';
+                        document.getElementById('rep_mail').value = r.mail || '';
+                    }
+
+                    actualizarBloquePublicidadPlan(c.plan_publicidad, data.publicidad_portada);
+                    renderizarPertenencia(c, data.representante, data.clientes);
+                } else {
+                    comercioExisteActual = false;
+                    publicidadPortadaActual = null;
+                    msgCuit.className = 'status-msg disponible';
+                    msgCuit.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${MSG_FISCAL_DISPONIBLE}`;
+                    document.getElementById('bannerPertenencia').classList.remove('visible');
+                    actualizarBloquePublicidadPlan('standar', null);
+                    renderizarTablaClientes([]);
+                }
+            } catch (err) {
+                console.error('Error verificando CUIT:', err);
+            }
+        }
+
+        inputCuit.addEventListener('input', () => {
+            clearTimeout(timerCuit);
+            timerCuit = setTimeout(verificarCuitDinamico, 400);
+        });
+        inputCuit.addEventListener('blur', verificarCuitDinamico);
+
+        // Si cambia cli_cuit manualmente, refrescar tabla de clientes de ese CUIT
+        const inputCliCuitField = document.getElementById('cli_cuit');
+        inputCliCuitField.addEventListener('change', async () => {
+            const cVal = inputCliCuitField.value.trim();
+            if (!cVal) return;
+            const resp = await fetch(`/api/buscar_cuit?cuit=${encodeURIComponent(cVal)}`);
+            const data = await resp.json();
+            renderizarTablaClientes(data.existe ? (data.clientes || []) : []);
+        });
+
+        // Búsqueda dinámica de documento del Representante
+        let timerDni;
+        const inputDni = document.getElementById('rep_dni');
+        const msgDni = document.getElementById('msgDni');
+
+        async function verificarDniDinamico() {
+            const dni = inputDni.value.trim();
+            if (dni.length < 6) {
+                msgDni.className = 'status-msg';
+                msgDni.textContent = '';
+                return;
+            }
+
+            try {
+                const resp = await fetch(`/api/buscar_dni?dni=${encodeURIComponent(dni)}`);
+                const data = await resp.json();
+
+                if (data.existe) {
+                    const r = data.representante;
+                    const comercioRef = r.nombrecomercial
+                        ? ` y pertenece al comercio <strong>${r.nombrecomercial}</strong> (${LABEL_FISCAL}: ${r.comercio_cuit})`
+                        : '';
+                    msgDni.className = 'status-msg existe';
+                    msgDni.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> Este ${LABEL_DOC} ya existe: <strong>${r.apellidos}, ${r.nombres}</strong>${comercioRef}.`;
+
+                    document.getElementById('rep_apellidos').value = r.apellidos || '';
+                    document.getElementById('rep_nombres').value = r.nombres || '';
+                    document.getElementById('rep_direccion').value = r.direccion || '';
+                    document.getElementById('rep_telefono').value = r.telefono || '';
+                    document.getElementById('rep_mail').value = r.mail || '';
+                } else {
+                    msgDni.className = 'status-msg disponible';
+                    msgDni.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${MSG_DOC_DISPONIBLE}`;
+                }
+            } catch (err) {
+                console.error('Error verificando DNI:', err);
+            }
+        }
+
+        inputDni.addEventListener('input', () => {
+            clearTimeout(timerDni);
+            timerDni = setTimeout(verificarDniDinamico, 400);
+        });
+        inputDni.addEventListener('blur', verificarDniDinamico);
+
+        // Búsqueda dinámica de documento de Cliente para Turnos
+        let timerCliDni;
+        const inputCliDni = document.getElementById('cli_dni');
+        const msgCliDni = document.getElementById('msgCliDni');
+
+        async function verificarClienteDniDinamico() {
+            const dni = inputCliDni.value.trim();
+            if (dni.length < 6) {
+                msgCliDni.className = 'status-msg';
+                msgCliDni.textContent = '';
+                return;
+            }
+
+            try {
+                const resp = await fetch(`/api/buscar_cliente?dni=${encodeURIComponent(dni)}`);
+                const data = await resp.json();
+
+                if (data.existe) {
+                    const cli = data.cliente;
+                    const comercioCli = cli.nombre_comercio
+                        ? ` y pertenece al comercio <strong>${cli.nombre_comercio}</strong> (${LABEL_FISCAL}: ${cli.cuit})`
+                        : (cli.cuit ? ` (${LABEL_FISCAL} vinculado: ${cli.cuit})` : ' (sin comercio asignado)');
+                    msgCliDni.className = 'status-msg existe';
+                    msgCliDni.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> Este ${LABEL_DOC} ya existe: el cliente <strong>${cli.apellidos}, ${cli.nombres}</strong>${comercioCli}.`;
+
+                    if (cli.cuit) document.getElementById('cli_cuit').value = cli.cuit;
+                    document.getElementById('cli_apellidos').value = cli.apellidos || '';
+                    document.getElementById('cli_nombres').value = cli.nombres || '';
+                    document.getElementById('cli_telefonos').value = cli.telefonos || '';
+                    document.getElementById('cli_mail').value = cli.mail || '';
+                    document.getElementById('cli_clave').value = cli.clave || '';
+                    document.getElementById('cli_direccion').value = cli.direccion || '';
+                } else {
+                    msgCliDni.className = 'status-msg disponible';
+                    msgCliDni.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${MSG_DOC_DISPONIBLE}`;
+                }
+            } catch (err) {
+                console.error('Error verificando DNI de cliente:', err);
+            }
+        }
+
+        inputCliDni.addEventListener('input', () => {
+            clearTimeout(timerCliDni);
+            timerCliDni = setTimeout(verificarClienteDniDinamico, 400);
+        });
+        inputCliDni.addEventListener('blur', verificarClienteDniDinamico);
+
+        // Botón Aceptar del modal centrado (cierra y permanece en la pantalla actual)
+        const btnAceptarModal = document.getElementById('btnAceptarModalCentro');
+        if (btnAceptarModal) {
+            btnAceptarModal.addEventListener('click', () => {
+                document.getElementById('modalCentroMensaje').classList.remove('abierto');
+            });
+        }
+
+        // Inicializar subrubros, config PayPal, solapa activa y datos si hay CUIT cargado
+        actualizarSubrubros();
+        cargarConfigPayPal();
+        const solapaInicial = document.getElementById('solapaActivaInput').value || 'comercio';
+        mostrarSolapa(solapaInicial);
+        if (inputCuit.value.trim().length >= 5) {
+            verificarCuitDinamico();
+        } else if (inputCliCuitField.value.trim().length >= 5) {
+            inputCliCuitField.dispatchEvent(new Event('change'));
+        }
+    </script>
+
+</body>
+</html>
