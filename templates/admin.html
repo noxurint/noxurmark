@@ -39,20 +39,21 @@
 
         .topbar {
             background: rgba(9, 7, 20, 0.94);
+            backdrop-filter: blur(10px);
             border-bottom: 1px solid var(--border-subtle);
-            padding: 14px 20px;
+            padding: 12px 20px;
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             position: sticky;
             top: 0;
             z-index: 200;
         }
 
         .brand {
-            font-size: 1.35rem;
+            font-size: 1.32rem;
             font-weight: 800;
             color: #ffffff;
             text-decoration: none;
@@ -69,7 +70,8 @@
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
+            max-width: 100%;
         }
 
         .country-select {
@@ -82,6 +84,7 @@
             font-weight: 700;
             cursor: pointer;
             outline: none;
+            max-width: 100%;
         }
 
         .country-select:focus {
@@ -92,10 +95,11 @@
             background: rgba(245, 158, 11, 0.16);
             color: #fde68a;
             border: 1px solid rgba(245, 158, 11, 0.45);
-            padding: 6px 12px;
+            padding: 6px 11px;
             border-radius: 8px;
             font-size: 0.82rem;
             font-weight: 700;
+            overflow-wrap: anywhere;
         }
 
         .btn-nav {
@@ -103,7 +107,7 @@
             text-decoration: none;
             background: rgba(255, 255, 255, 0.08);
             border: 1px solid var(--border-subtle);
-            padding: 7px 12px;
+            padding: 7px 11px;
             border-radius: 8px;
             font-size: 0.84rem;
             font-weight: 700;
@@ -121,7 +125,7 @@
             color: #ffffff;
             border: none;
             text-decoration: none;
-            padding: 7px 12px;
+            padding: 7px 11px;
             border-radius: 8px;
             font-size: 0.84rem;
             font-weight: 700;
@@ -132,28 +136,29 @@
 
         .container {
             max-width: 1320px;
-            margin: 24px auto 60px;
+            margin: 22px auto 60px;
             padding: 0 18px;
+            min-width: 0;
         }
 
         .summary-grid {
             display: grid;
             grid-template-columns: repeat(5, minmax(0, 1fr));
             gap: 14px;
-            margin-bottom: 22px;
+            margin-bottom: 20px;
         }
 
         .summary-card {
             background: var(--bg-panel);
             border: 1px solid var(--border-subtle);
             border-radius: 14px;
-            padding: 16px 18px;
+            padding: 15px 16px;
             min-width: 0;
         }
 
         .summary-card strong {
             display: block;
-            font-size: 1.5rem;
+            font-size: 1.45rem;
             font-weight: 800;
             color: #ffffff;
         }
@@ -161,6 +166,7 @@
         .summary-card span {
             font-size: 0.82rem;
             color: var(--text-muted);
+            overflow-wrap: anywhere;
         }
 
         .alert-box {
@@ -188,13 +194,13 @@
             background: var(--bg-panel);
             border: 1px solid var(--border-subtle);
             border-radius: 14px;
-            padding: 16px 18px;
-            margin-bottom: 20px;
+            padding: 15px 16px;
+            margin-bottom: 18px;
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
-            gap: 14px;
+            gap: 12px;
             min-width: 0;
         }
 
@@ -203,21 +209,24 @@
             flex-wrap: wrap;
             gap: 8px;
             min-width: 0;
+            flex: 1 1 420px;
         }
 
         .tab-btn {
             background: rgba(255, 255, 255, 0.06);
             border: 1px solid var(--border-subtle);
             color: #cbd5e1;
-            padding: 9px 14px;
+            padding: 9px 13px;
             border-radius: 9px;
-            font-size: 0.86rem;
+            font-size: 0.84rem;
             font-weight: 700;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 7px;
             min-height: 38px;
+            max-width: 100%;
         }
 
         .tab-btn.active {
@@ -229,8 +238,8 @@
         .search-box {
             display: flex;
             gap: 8px;
-            min-width: 220px;
-            flex: 1;
+            min-width: 0;
+            flex: 1 1 240px;
             max-width: 380px;
         }
 
@@ -256,7 +265,7 @@
             background: var(--bg-panel);
             border: 1px solid var(--border-subtle);
             border-radius: 14px;
-            padding: 20px;
+            padding: 18px 20px;
             min-width: 0;
         }
 
@@ -265,20 +274,23 @@
         }
 
         .panel-section h2 {
-            font-size: 1.2rem;
+            font-size: 1.18rem;
             font-weight: 800;
             margin-bottom: 6px;
+            overflow-wrap: anywhere;
         }
 
         .panel-section p.sub {
             font-size: 0.85rem;
             color: var(--text-muted);
             margin-bottom: 16px;
+            overflow-wrap: anywhere;
         }
 
         .table-wrap {
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
+            width: 100%;
         }
 
         table {
@@ -322,6 +334,7 @@
 
         .plan-form {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             gap: 6px;
         }
@@ -340,13 +353,16 @@
             background: #16a34a;
             color: #ffffff;
             border: none;
-            padding: 6px 11px;
+            padding: 7px 12px;
             border-radius: 7px;
             font-size: 0.8rem;
             font-weight: 700;
             cursor: pointer;
             white-space: nowrap;
             min-height: 34px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
 
         .btn-plan-save:hover {
@@ -367,6 +383,7 @@
             font-size: 1rem;
             color: #fde68a;
             margin-bottom: 12px;
+            overflow-wrap: anywhere;
         }
 
         .pub-form-grid {
@@ -394,6 +411,7 @@
             font-size: 0.78rem;
             font-weight: 700;
             color: #cbd5e1;
+            overflow-wrap: anywhere;
         }
 
         .pub-field input,
@@ -448,6 +466,7 @@
         .btn-mini.danger { background: #dc2626; }
         .btn-mini.ok { background: #16a34a; }
 
+        /* Tablets */
         @media (max-width: 960px) {
             .summary-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -458,22 +477,30 @@
             .pub-field.span-2, .pub-field.span-3 {
                 grid-column: auto;
             }
+            .search-box {
+                max-width: 100%;
+            }
         }
 
+        /* Teléfonos y pantallas angostas */
         @media (max-width: 600px) {
             .topbar {
-                padding: 12px 14px;
+                padding: 10px 12px;
             }
             .brand {
-                font-size: 1.18rem;
+                font-size: 1.15rem;
             }
             .top-right {
                 gap: 6px;
+                width: 100%;
+            }
+            .country-select {
+                flex: 1 1 auto;
             }
             .badge-admin,
             .btn-nav,
             .btn-logout {
-                font-size: 0.76rem;
+                font-size: 0.75rem;
                 padding: 6px 9px;
             }
             .container {
@@ -493,7 +520,7 @@
             .toolbar-panel,
             .panel-section,
             .pub-create-box {
-                padding: 14px;
+                padding: 13px;
             }
             .tabs-row {
                 gap: 6px;
@@ -502,8 +529,8 @@
             .tab-btn {
                 flex: 1 1 calc(50% - 6px);
                 justify-content: center;
-                padding: 8px 10px;
-                font-size: 0.78rem;
+                padding: 8px 8px;
+                font-size: 0.76rem;
             }
             .search-box {
                 max-width: 100%;
@@ -514,6 +541,10 @@
             .pub-field select,
             .pub-field textarea {
                 font-size: 16px;
+            }
+            .btn-plan-save {
+                width: 100%;
+                justify-content: center;
             }
         }
     </style>

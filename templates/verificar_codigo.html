@@ -7,6 +7,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        html, body {
+            overflow-x: hidden;
+            max-width: 100%;
+        }
         body {
             min-height: 100vh;
             background: #090714;
@@ -24,40 +28,55 @@
             border-radius: 16px;
             padding: 28px;
             box-shadow: 0 24px 50px rgba(0,0,0,0.55);
+            min-width: 0;
         }
         .top-bar-verif {
             display: flex;
+            flex-wrap: wrap;
             justify-content: flex-end;
-            margin-bottom: 12px;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
         }
         .country-select {
-            padding: 6px 9px;
+            padding: 7px 10px;
             border-radius: 8px;
             border: 1px solid rgba(255,255,255,0.2);
             background: #1b1736;
             color: #f8fafc;
-            font-size: 0.78rem;
+            font-size: 0.8rem;
             font-weight: 700;
             cursor: pointer;
             outline: none;
+            max-width: 100%;
         }
-        h1 { font-size: 1.35rem; margin-bottom: 8px; }
-        p { font-size: 0.9rem; color: #cbd5e1; margin-bottom: 18px; line-height: 1.45; }
+        .country-select:focus {
+            border-color: #22d3ee;
+        }
+        h1 { font-size: 1.35rem; margin-bottom: 8px; overflow-wrap: anywhere; }
+        p { font-size: 0.9rem; color: #cbd5e1; margin-bottom: 18px; line-height: 1.45; overflow-wrap: anywhere; }
         label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 6px; color: #e2e8f0; }
         input {
             width: 100%;
+            max-width: 100%;
+            min-width: 0;
             padding: 12px 14px;
             border-radius: 10px;
             border: 1px solid rgba(255,255,255,0.18);
             background: rgba(255,255,255,0.06);
             color: #fff;
-            font-size: 1.1rem;
+            font-size: 1.15rem;
             letter-spacing: 3px;
             text-align: center;
             margin-bottom: 16px;
+            outline: none;
+        }
+        input:focus {
+            border-color: #22d3ee;
         }
         .btn-ok {
             width: 100%;
+            min-height: 44px;
             padding: 12px;
             border: none;
             border-radius: 10px;
@@ -67,6 +86,10 @@
             font-size: 0.96rem;
             cursor: pointer;
             margin-bottom: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
         }
         .btn-cancel {
             display: block;
@@ -74,7 +97,9 @@
             color: #94a3b8;
             text-decoration: none;
             font-size: 0.86rem;
-            padding: 6px;
+            padding: 8px 6px;
+            min-height: 36px;
+            overflow-wrap: anywhere;
         }
         .err {
             background: rgba(220,38,38,0.2);
@@ -84,6 +109,7 @@
             border-radius: 8px;
             font-size: 0.85rem;
             margin-bottom: 14px;
+            overflow-wrap: anywhere;
         }
         .demo-tip {
             background: rgba(34,211,238,0.12);
@@ -93,6 +119,45 @@
             border-radius: 8px;
             font-size: 0.8rem;
             margin-bottom: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 768px) and (min-width: 521px) {
+            body {
+                padding: 24px 16px;
+            }
+            .box {
+                max-width: 480px;
+                padding: 26px 24px;
+            }
+        }
+
+        @media (max-width: 520px) {
+            body {
+                padding: 12px;
+            }
+            .box {
+                padding: 18px 15px;
+                border-radius: 14px;
+            }
+            .top-bar-verif {
+                justify-content: stretch;
+            }
+            .country-select {
+                width: 100%;
+            }
+            h1 {
+                font-size: 1.22rem;
+            }
+            p {
+                font-size: 0.86rem;
+                margin-bottom: 14px;
+            }
+            input {
+                font-size: 18px;
+                padding: 11px 12px;
+                margin-bottom: 14px;
+            }
         }
     </style>
 </head>
@@ -131,7 +196,7 @@
             <input type="hidden" name="correo" value="{{ correo }}">
 
             <label for="codigo">Ingresá el código recibido</label>
-            <input type="text" id="codigo" name="codigo" maxlength="6" placeholder="000000" required autofocus>
+            <input type="text" id="codigo" name="codigo" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="000000" required autofocus>
 
             <button type="submit" class="btn-ok">
                 <i class="fa-solid fa-key"></i> Validar y Continuar a Turnos

@@ -32,26 +32,30 @@
         }
         .top-bar-auth {
             display: flex;
+            flex-wrap: wrap;
             justify-content: flex-end;
-            margin-bottom: 12px;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
         }
         .country-select {
-            padding: 6px 9px;
+            padding: 7px 10px;
             border-radius: 8px;
             border: 1px solid rgba(255,255,255,0.2);
             background: #1b1736;
             color: #f8fafc;
-            font-size: 0.78rem;
+            font-size: 0.8rem;
             font-weight: 700;
             cursor: pointer;
             outline: none;
+            max-width: 100%;
         }
         .country-select:focus {
             border-color: #22d3ee;
         }
         h1 { font-size: 1.4rem; margin-bottom: 6px; overflow-wrap: anywhere; }
-        .sub { font-size: 0.88rem; color: #94a3b8; margin-bottom: 18px; }
-        label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 6px; color: #e2e8f0; }
+        .sub { font-size: 0.88rem; color: #94a3b8; margin-bottom: 18px; overflow-wrap: anywhere; }
+        label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 6px; color: #e2e8f0; overflow-wrap: anywhere; }
         input {
             width: 100%;
             max-width: 100%;
@@ -72,6 +76,7 @@
             border-radius: 9px;
             font-size: 0.84rem;
             margin-bottom: 14px;
+            line-height: 1.4;
             overflow-wrap: anywhere;
         }
         .estado-cuenta.existe {
@@ -98,18 +103,25 @@
             font-size: 0.95rem;
             cursor: pointer;
             margin-bottom: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
         }
         .switch-link {
             display: block;
             text-align: center;
             color: #22d3ee;
             font-size: 0.86rem;
+            font-weight: 600;
             cursor: pointer;
             margin-bottom: 12px;
-            padding: 6px 4px;
+            padding: 8px 6px;
+            min-height: 36px;
             background: none;
             border: none;
             width: 100%;
+            overflow-wrap: anywhere;
         }
         .back-link {
             display: block;
@@ -117,7 +129,8 @@
             color: #94a3b8;
             text-decoration: none;
             font-size: 0.85rem;
-            padding: 4px;
+            padding: 6px 4px;
+            overflow-wrap: anywhere;
         }
         .err {
             background: rgba(220,38,38,0.2);
@@ -130,17 +143,33 @@
             overflow-wrap: anywhere;
         }
 
+        @media (max-width: 768px) and (min-width: 521px) {
+            body {
+                padding: 24px 16px;
+            }
+            .auth-card {
+                max-width: 500px;
+                padding: 26px 24px;
+            }
+        }
+
         @media (max-width: 520px) {
             body {
-                padding: 14px;
+                padding: 12px;
                 align-items: center;
             }
             .auth-card {
-                padding: 20px 16px;
+                padding: 18px 15px;
                 border-radius: 14px;
             }
+            .top-bar-auth {
+                justify-content: stretch;
+            }
+            .country-select {
+                width: 100%;
+            }
             h1 {
-                font-size: 1.24rem;
+                font-size: 1.22rem;
             }
             .sub {
                 font-size: 0.84rem;

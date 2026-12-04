@@ -39,6 +39,11 @@
             gap: 12px;
         }
 
+        .registro-header > div:first-child {
+            min-width: 0;
+            flex: 1 1 260px;
+        }
+
         .registro-header h1 {
             font-size: 1.55rem;
             margin-bottom: 4px;
@@ -48,6 +53,7 @@
         .registro-header p {
             color: #cbd5e1;
             font-size: 0.92rem;
+            overflow-wrap: anywhere;
         }
 
         .sesion-badge {
@@ -72,6 +78,7 @@
             font-weight: 700;
             cursor: pointer;
             outline: none;
+            max-width: 100%;
         }
 
         .btn-logout {
@@ -138,6 +145,7 @@
             border: 1px solid #bfdbfe;
             color: #0f172a;
             font-size: 0.86rem;
+            overflow-wrap: anywhere;
         }
 
         .pertenencia-box.visible {
@@ -157,6 +165,7 @@
             border-radius: 8px;
             padding: 9px 12px;
             min-width: 0;
+            overflow-wrap: anywhere;
         }
 
         .pertenencia-item strong {
@@ -183,6 +192,8 @@
             font-size: 0.78rem;
             font-weight: 700;
             cursor: pointer;
+            max-width: 100%;
+            overflow-wrap: anywhere;
         }
 
         .cliente-chip:hover {
@@ -194,6 +205,7 @@
         .tab-panel {
             display: none;
             padding: 22px 26px 10px;
+            min-width: 0;
         }
 
         .tab-panel.active {
@@ -229,6 +241,7 @@
             font-size: 0.86rem;
             font-weight: 700;
             color: #1e293b;
+            overflow-wrap: anywhere;
         }
 
         .form-group label span.req {
@@ -327,6 +340,7 @@
             font-size: 1rem;
             font-weight: 800;
             color: #0f172a;
+            overflow-wrap: anywhere;
         }
 
         .plan-actual-pill {
@@ -337,6 +351,7 @@
             padding: 4px 11px;
             border-radius: 999px;
             text-transform: uppercase;
+            max-width: 100%;
         }
 
         .paypal-controls-row {
@@ -373,6 +388,7 @@
             gap: 8px;
             box-shadow: 0 4px 12px rgba(0, 112, 186, 0.28);
             min-height: 42px;
+            max-width: 100%;
         }
 
         .btn-paypal:hover {
@@ -383,6 +399,7 @@
             margin-top: 8px;
             font-size: 0.78rem;
             color: #475569;
+            overflow-wrap: anywhere;
         }
 
         /* Bloque Publicidad en Portada para planes Destacado y Premium */
@@ -415,6 +432,7 @@
             font-size: 1rem;
             font-weight: 800;
             color: #78350f;
+            overflow-wrap: anywhere;
         }
 
         .portada-plan-badge {
@@ -434,6 +452,7 @@
             border-radius: 10px;
             overflow: hidden;
             background: #f8fafc;
+            min-width: 0;
         }
 
         .tabla-clientes-header {
@@ -514,6 +533,7 @@
             border-radius: 8px;
             font-size: 0.92rem;
             font-weight: 600;
+            overflow-wrap: anywhere;
         }
 
         .nav-solapa-bar {
@@ -539,6 +559,7 @@
             font-weight: 700;
             cursor: pointer;
             min-height: 38px;
+            max-width: 100%;
         }
 
         .btn-step:hover {
@@ -577,6 +598,7 @@
             justify-content: center;
             gap: 8px;
             min-height: 42px;
+            max-width: 100%;
             transition: transform 0.15s ease, opacity 0.2s ease;
         }
 
@@ -653,12 +675,14 @@
             font-size: 1.2rem;
             font-weight: 800;
             margin-bottom: 8px;
+            overflow-wrap: anywhere;
         }
 
         .modal-centro-card p {
             font-size: 0.94rem;
             color: #334155;
             margin-bottom: 20px;
+            overflow-wrap: anywhere;
         }
 
         .btn-aceptar-modal {
@@ -677,26 +701,51 @@
             background: #1d4ed8;
         }
 
-        @media (max-width: 760px) {
+        /* Tablets */
+        @media (max-width: 900px) and (min-width: 761px) {
             .registro-wrapper {
-                margin: 16px auto 40px;
-                padding: 0 12px;
+                margin: 20px auto 48px;
+                padding: 0 14px;
             }
             .registro-header {
-                padding: 18px 16px;
+                padding: 20px;
+            }
+            .tab-panel {
+                padding: 20px 20px 10px;
+            }
+            .tab-btn {
+                padding: 13px 10px;
+                font-size: 0.86rem;
+            }
+        }
+
+        /* Teléfonos y pantallas angostas */
+        @media (max-width: 760px) {
+            .registro-wrapper {
+                margin: 14px auto 36px;
+                padding: 0 10px;
+            }
+            .registro-header {
+                padding: 16px 14px;
             }
             .registro-header h1 {
-                font-size: 1.28rem;
+                font-size: 1.22rem;
             }
             .registro-header p {
-                font-size: 0.85rem;
+                font-size: 0.84rem;
+            }
+            .sesion-badge {
+                width: 100%;
+                justify-content: space-between;
+                padding: 8px 10px;
             }
             .pertenencia-box,
             .alert-error {
-                margin: 14px 16px 0;
+                margin: 14px 14px 0;
+                padding: 12px;
             }
             .tab-panel {
-                padding: 16px 16px 8px;
+                padding: 14px 14px 8px;
             }
             .form-grid,
             .pertenencia-grid,
@@ -709,8 +758,13 @@
             }
             .tab-btn {
                 justify-content: flex-start;
-                padding: 12px 16px;
+                padding: 12px 14px;
                 font-size: 0.88rem;
+            }
+            .paypal-upgrade-box,
+            .portada-plan-box,
+            .media-card-box {
+                padding: 12px;
             }
             .paypal-controls-row {
                 flex-direction: column;
@@ -720,6 +774,9 @@
             .paypal-controls-row .btn-paypal {
                 width: 100%;
             }
+            .nav-solapa-bar {
+                justify-content: stretch;
+            }
             .nav-solapa-bar .btn-step {
                 width: 100%;
                 text-align: center;
@@ -727,7 +784,7 @@
             .crud-actions-bar {
                 flex-direction: column;
                 align-items: stretch;
-                padding: 16px;
+                padding: 14px;
             }
             .crud-buttons {
                 flex-direction: column;
@@ -742,9 +799,9 @@
 <body>
 
     <header class="navbar">
-        <div class="container nav-content">
+        <div class="container nav-content" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
             <a href="/" class="logo">Noxur<span>Mark</span></a>
-            <nav class="nav-menu" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+            <nav class="nav-menu" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; max-width:100%;">
                 {% if paises_disponibles is defined and region is defined %}
                     <select class="country-select" aria-label="País" onchange="if(this.value) window.location.href='/cambiar-pais/' + this.value;">
                         {% for cod, info in paises_disponibles.items() %}
@@ -888,7 +945,7 @@
                             <input type="text" id="dias_atencion" name="dias_atencion" placeholder="Ej: Lun a Sáb" value="{{ form_data.get('dias_atencion', 'Lun a Sáb') }}">
                         </div>
 
-                        <div class="form-group" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div class="form-group" style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px;">
                             <div class="form-group">
                                 <label for="horario_apertura">Apertura</label>
                                 <input type="time" id="horario_apertura" name="horario_apertura" value="{{ form_data.get('horario_apertura', '09:00') }}">
@@ -1185,13 +1242,13 @@
     <div id="modalTurnosCliente" class="modal-centro-backdrop" role="dialog" aria-modal="true" aria-labelledby="tituloModalTurnosCli">
         <div class="modal-centro-card" style="max-width: 680px; text-align: left;">
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:12px;">
-                <div>
+                <div style="min-width:0; flex:1 1 220px;">
                     <h3 id="tituloModalTurnosCli" style="margin-bottom:4px;">
                         <i class="fa-solid fa-calendar-days" style="color:#2563eb;"></i> Turnos de <span id="nombreModalTurnosCli">Cliente</span>
                     </h3>
                     <p id="subModalTurnosCli" style="margin:0; font-size:0.84rem; color:#475569;"></p>
                 </div>
-                <button type="button" id="btnAlternarHistorialCli" style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:7px 12px; border-radius:8px; font-size:0.82rem; font-weight:700; cursor:pointer; white-space:nowrap;">
+                <button type="button" id="btnAlternarHistorialCli" style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:7px 12px; border-radius:8px; font-size:0.82rem; font-weight:700; cursor:pointer; max-width:100%;">
                     <i class="fa-solid fa-clock-rotate-left"></i> Ver historial completo
                 </button>
             </div>
