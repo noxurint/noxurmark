@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
     <title>Acceso de Comercios | NoxurMark</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <style>
@@ -102,11 +103,35 @@
             font-weight: 700;
             font-size: 0.95rem;
             cursor: pointer;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
+        }
+        .btn-submit:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+        .btn-secondary-action {
+            width: 100%;
+            padding: 10px 12px;
+            min-height: 40px;
+            border: 1px solid rgba(34,211,238,0.45);
+            border-radius: 9px;
+            background: rgba(34,211,238,0.12);
+            color: #a5f3fc;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            margin-bottom: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+        }
+        .btn-secondary-action:hover {
+            background: rgba(34,211,238,0.22);
         }
         .switch-link {
             display: block;
@@ -115,9 +140,23 @@
             font-size: 0.86rem;
             font-weight: 600;
             cursor: pointer;
-            margin-bottom: 12px;
-            padding: 8px 6px;
+            margin-bottom: 8px;
+            padding: 7px 6px;
             min-height: 36px;
+            background: none;
+            border: none;
+            width: 100%;
+            overflow-wrap: anywhere;
+        }
+        .forgot-link {
+            display: block;
+            text-align: center;
+            color: #fde68a;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 10px;
+            padding: 6px;
             background: none;
             border: none;
             width: 100%;
@@ -141,6 +180,37 @@
             font-size: 0.85rem;
             margin-bottom: 14px;
             overflow-wrap: anywhere;
+        }
+        .ok-box {
+            background: rgba(22,163,74,0.2);
+            border: 1px solid #4ade80;
+            color: #bbf7d0;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            margin-bottom: 12px;
+            overflow-wrap: anywhere;
+        }
+        .demo-box {
+            background: rgba(34,211,238,0.14);
+            border: 1px solid rgba(34,211,238,0.45);
+            color: #67e8f9;
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            margin-bottom: 12px;
+            overflow-wrap: anywhere;
+        }
+        .recupero-box {
+            display: none;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(245,158,11,0.35);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+        .recupero-box.visible {
+            display: block;
         }
 
         @media (max-width: 768px) and (min-width: 521px) {
@@ -237,6 +307,40 @@
             </button>
         </form>
 
+        <!-- Bloque de Recuperación de Contraseña por Código al Correo -->
+        <div id="bloqueRecupero" class="recupero-box">
+            <div id="recError" class="err" style="display:none;"></div>
+            <div id="recOk" class="ok-box" style="display:none;"></div>
+            <div id="recDemo" class="demo-box" style="display:none;"></div>
+
+            <div id="recPaso1">
+                <label for="recIdentificador">{{ region.fiscal_corto if region is defined else 'CUIT' }} o Usuario a recuperar</label>
+                <input type="text" id="recIdentificador" placeholder="{{ t('fiscal_placeholder') if t is defined else 'Ej: 30-71234567-9' }} o usuario" autocomplete="off">
+                <button type="button" class="btn-secondary-action" id="btnSolicitarCodigoRec">
+                    <i class="fa-solid fa-envelope"></i> Enviar código de recuperación
+                </button>
+            </div>
+
+            <div id="recPaso2" style="display:none;">
+                <label for="recCodigo">Código de 6 dígitos</label>
+                <input type="text" id="recCodigo" maxlength="6" placeholder="000000" autocomplete="off">
+
+                <label for="recNuevaClave">Nueva Contraseña</label>
+                <input type="password" id="recNuevaClave" placeholder="Mínimo 4 caracteres">
+
+                <label for="recConfirmarClave">Confirmar Nueva Contraseña</label>
+                <input type="password" id="recConfirmarClave" placeholder="Repetí la nueva contraseña">
+
+                <button type="button" class="btn-submit" id="btnConfirmarClaveRec">
+                    <i class="fa-solid fa-key"></i> Guardar nueva contraseña e ingresar
+                </button>
+            </div>
+        </div>
+
+        <button type="button" class="forgot-link" id="btnToggleRecupero">
+            <i class="fa-solid fa-key"></i> ¿Olvidaste tu contraseña? Recuperarla con código
+        </button>
+
         <button type="button" class="switch-link" id="btnCambiarModo">
             ¿Sos nuevo? Crear usuario y contraseña
         </button>
@@ -245,9 +349,11 @@
     </div>
 
     <script>
+        const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token or "" }}';
         const LABEL_FISCAL = {{ (region.fiscal_corto if region is defined else 'CUIT') | tojson }};
         const LABEL_INGRESAR = {{ (t('ingresar') if t is defined else 'Ingresar') | tojson }};
         const modoInput = document.getElementById('modoInput');
+        const formAcceso = document.getElementById('formAcceso');
         const bloqueIngresar = document.getElementById('bloqueIngresar');
         const bloqueCrear = document.getElementById('bloqueCrear');
         const btnCambiarModo = document.getElementById('btnCambiarModo');
@@ -257,8 +363,29 @@
         const passIngresar = document.getElementById('passwordIngresar');
         const passCrear = document.getElementById('passwordCrear');
 
+        const bloqueRecupero = document.getElementById('bloqueRecupero');
+        const btnToggleRecupero = document.getElementById('btnToggleRecupero');
+        const recIdentificador = document.getElementById('recIdentificador');
+        const btnSolicitarCodigoRec = document.getElementById('btnSolicitarCodigoRec');
+        const recPaso2 = document.getElementById('recPaso2');
+        const btnConfirmarClaveRec = document.getElementById('btnConfirmarClaveRec');
+        const recError = document.getElementById('recError');
+        const recOk = document.getElementById('recOk');
+        const recDemo = document.getElementById('recDemo');
+
+        function limpiarMensajesRecupero() {
+            recError.style.display = 'none';
+            recError.textContent = '';
+            recOk.style.display = 'none';
+            recOk.textContent = '';
+            recDemo.style.display = 'none';
+            recDemo.textContent = '';
+        }
+
         function aplicarModo(modo) {
             modoInput.value = modo;
+            bloqueRecupero.classList.remove('visible');
+            formAcceso.style.display = 'block';
             if (modo === 'crear') {
                 bloqueIngresar.style.display = 'none';
                 bloqueCrear.style.display = 'block';
@@ -288,6 +415,120 @@
 
         btnCambiarModo.addEventListener('click', () => {
             aplicarModo(modoInput.value === 'ingresar' ? 'crear' : 'ingresar');
+        });
+
+        btnToggleRecupero.addEventListener('click', () => {
+            const abriendo = !bloqueRecupero.classList.contains('visible');
+            limpiarMensajesRecupero();
+            if (abriendo) {
+                formAcceso.style.display = 'none';
+                bloqueRecupero.classList.add('visible');
+                recPaso2.style.display = 'none';
+                document.getElementById('tituloAuth').innerHTML = '<i class="fa-solid fa-key" style="color:#fde68a;"></i> Recuperar Contraseña';
+                if (!recIdentificador.value.trim() && inputIdentificador.value.trim()) {
+                    recIdentificador.value = inputIdentificador.value.trim();
+                }
+                recIdentificador.focus();
+            } else {
+                aplicarModo(modoInput.value || 'ingresar');
+            }
+        });
+
+        btnSolicitarCodigoRec.addEventListener('click', async () => {
+            limpiarMensajesRecupero();
+            const identificador = recIdentificador.value.trim();
+            if (!identificador) {
+                recError.textContent = `Ingresá tu ${LABEL_FISCAL} o usuario para enviar el código.`;
+                recError.style.display = 'block';
+                recIdentificador.focus();
+                return;
+            }
+
+            btnSolicitarCodigoRec.disabled = true;
+            try {
+                const resp = await fetch('/api/recuperar_clave/solicitar', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': CSRF_TOKEN
+                    },
+                    body: JSON.stringify({ identificador, csrf_token: CSRF_TOKEN })
+                });
+                const data = await resp.json();
+                if (!data.ok) {
+                    recError.textContent = data.error || 'No se pudo enviar el código.';
+                    recError.style.display = 'block';
+                    return;
+                }
+
+                recOk.textContent = data.mensaje || 'Código enviado.';
+                recOk.style.display = 'block';
+                if (data.codigo_prueba) {
+                    recDemo.innerHTML = `Modo prueba (sin SMTP): código <strong>${data.codigo_prueba}</strong>`;
+                    recDemo.style.display = 'block';
+                }
+                recPaso2.style.display = 'block';
+                document.getElementById('recCodigo').focus();
+            } catch (e) {
+                recError.textContent = 'Error de comunicación al solicitar el código.';
+                recError.style.display = 'block';
+            } finally {
+                btnSolicitarCodigoRec.disabled = false;
+            }
+        });
+
+        btnConfirmarClaveRec.addEventListener('click', async () => {
+            limpiarMensajesRecupero();
+            const codigo = document.getElementById('recCodigo').value.trim();
+            const nuevaClave = document.getElementById('recNuevaClave').value.trim();
+            const confirmarClave = document.getElementById('recConfirmarClave').value.trim();
+
+            if (!codigo || codigo.length < 4) {
+                recError.textContent = 'Ingresá el código de 6 dígitos enviado al correo.';
+                recError.style.display = 'block';
+                return;
+            }
+            if (nuevaClave.length < 4) {
+                recError.textContent = 'La nueva contraseña debe tener al menos 4 caracteres.';
+                recError.style.display = 'block';
+                return;
+            }
+            if (nuevaClave !== confirmarClave) {
+                recError.textContent = 'Las contraseñas no coinciden.';
+                recError.style.display = 'block';
+                return;
+            }
+
+            btnConfirmarClaveRec.disabled = true;
+            try {
+                const resp = await fetch('/api/recuperar_clave/confirmar', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': CSRF_TOKEN
+                    },
+                    body: JSON.stringify({
+                        codigo,
+                        nueva_clave: nuevaClave,
+                        csrf_token: CSRF_TOKEN
+                    })
+                });
+                const data = await resp.json();
+                if (!data.ok) {
+                    recError.textContent = data.error || 'No se pudo actualizar la contraseña.';
+                    recError.style.display = 'block';
+                    return;
+                }
+
+                recOk.textContent = data.mensaje || 'Contraseña actualizada. Redirigiendo...';
+                recOk.style.display = 'block';
+                window.location.href = data.redirect_url || '/registrar';
+            } catch (e) {
+                recError.textContent = 'Error al guardar la nueva contraseña.';
+                recError.style.display = 'block';
+            } finally {
+                btnConfirmarClaveRec.disabled = false;
+            }
         });
 
         let timerCheck;

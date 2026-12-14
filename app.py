@@ -72,6 +72,7 @@ PRECIOS_PLANES = {
 _INTENTOS_FALLIDOS = {}
 MAX_INTENTOS_LOGIN = 6
 VENTANA_BLOQUEO_SEG = 300
+EXPIRACION_RECUPERO_SEG = 600
 
 # Inicializa o migra todas las tablas desde init_db.py
 crear_base_datos()
@@ -539,14 +540,21 @@ def guardar_imagen_subida(file_storage, prefijo='pub'):
     return guardar_archivo_multimedia(file_storage, ALLOWED_IMAGE_EXT, prefijo=prefijo)
 
 
-def enviar_correo_smtp(destinatario, asunto, cuerpo):
-    smtp_host = os.environ.get('SMTP_HOST', 'smtp.gmail.com').strip()
-    smtp_port = int(os.environ.get('SMTP_PORT', '587'))
-    smtp_user = os.environ.get('SMTP_USER', 'evensonjmm@gmail.com').strip()
-    smtp_pass = os.environ.get('SMTP_PASS', 'kmvvhhaekawkxmbb').strip()
-    smtp_from = os.environ.get('SMTP_FROM', 'evensonjmm@gmail.com').strip()
+def smtp_esta_configurado():
+    smtp_host = os.environ.get('SMTP_HOST', '').strip()
+    smtp_user = os.environ.get('SMTP_USER', '').strip()
+    smtp_pass = os.environ.get('SMTP_PASS', '').strip()
+    return bool(smtp_host and smtp_user and smtp_pass)
 
-    if not smtp_host or not smtp_user or not smtp_pass:
+
+def enviar_correo_smtp(destinatario, asunto, cuerpo):
+    smtp_host = os.environ.get('SMTP_HOST', '').strip() or 'smtp.gmail.com'
+    smtp_port = int(os.environ.get('SMTP_PORT', '587'))
+    smtp_user = os.environ.get('SMTP_USER', '').strip()
+    smtp_pass = os.environ.get('SMTP_PASS', '').strip()
+    smtp_from = (os.environ.get('SMTP_FROM') or smtp_user).strip()
+
+    if not smtp_user or not smtp_pass:
         print(f"[NOXURMARK TEST MAIL] Para: {destinatario} | Asunto: {asunto}")
         return False
 
@@ -556,7 +564,7 @@ def enviar_correo_smtp(destinatario, asunto, cuerpo):
     msg['To'] = destinatario
     msg.set_content(cuerpo)
 
-    with smtplib.SMTP(smtp_host, smtp_port) as server:
+    with smtplib.SMTP(smtp_host, smtp_port, timeout=15) as server:
         server.starttls()
         server.login(smtp_user, smtp_pass)
         server.send_message(msg)
@@ -565,11 +573,7 @@ def enviar_correo_smtp(destinatario, asunto, cuerpo):
 
 
 def enviar_codigo_correo(destinatario, nombre_cliente, nombre_comercio, codigo):
-    smtp_host = os.environ.get('SMTP_HOST', 'smtp.gmail.com').strip()
-    smtp_user = os.environ.get('SMTP_USER', 'evensonjmm@gmail.com').strip()
-    smtp_pass = os.environ.get('SMTP_PASS', 'kmvvhhaekawkxmbb').strip()
-
-    if not smtp_host or not smtp_user or not smtp_pass:
+    if not smtp_esta_configurado():
         print(f"[NOXURMARK TEST MAIL] Para: {destinatario} | Comercio: {nombre_comercio} | Código: {codigo}")
         return True, codigo
 
@@ -582,6 +586,56 @@ def enviar_codigo_correo(destinatario, nombre_cliente, nombre_comercio, codigo):
         f'Este código vence en 10 minutos.'
     )
     return True, None
+
+
+def enviar_codigo_recuperacion_correo(destinatario, etiqueta_cuenta, codigo):
+    if not smtp_esta_configurado():
+        print(f"[NOXURMARK RECUPERO] Para: {destinatario} | Cuenta: {etiqueta_cuenta} | Código: {codigo}")
+        return True, codigo
+
+    enviar_correo_smtp(
+        destinatario,
+        'Recuperación de contraseña - NoxurMark',
+        f'Hola {etiqueta_cuenta},\n\n'
+        f'Recibimos una solicitud para restablecer tu contraseña en NoxurMark.\n'
+        f'Tu código de recuperación es: {codigo}\n\n'
+        f'Este código vence en 10 minutos. Si no solicitaste este cambio, ignorá este correo.'
+    )
+    return True, None
+
+
+def mascarar_correo(correo):
+    c = (correo or '').strip()
+    if '@' not in c:
+        return c
+    local, dominio = c.split('@', 1)
+    if len(local) <= 2:
+        visible = local[:1] + '*'
+    else:
+        visible = local[:2] + ('*' * (len(local) - 2))
+    return f"{visible}@{dominio}"
+
+
+def buscar_correo_comercio(conn, cuit_num, cuenta_row=None):
+    if cuenta_row and 'mail' in cuenta_row.keys():
+        m = (cuenta_row['mail'] or '').strip()
+        if m:
+            return m, cuenta_row['usuario']
+
+    nombre_ref = cuenta_row['usuario'] if cuenta_row else ''
+    for row in conn.execute('SELECT cuit, nombrecomercial, mail FROM comercios').fetchall():
+        if cuit_num and solo_digitos(row['cuit']) == cuit_num:
+            nombre_ref = row['nombrecomercial'] or nombre_ref
+            if (row['mail'] or '').strip():
+                return row['mail'].strip(), nombre_ref
+
+    for rep in conn.execute('SELECT comercio_cuit, mail, nombres, apellidos FROM representante ORDER BY id DESC').fetchall():
+        if cuit_num and solo_digitos(rep['comercio_cuit']) == cuit_num:
+            if (rep['mail'] or '').strip():
+                rep_nom = f"{rep['nombres'] or ''} {rep['apellidos'] or ''}".strip() or nombre_ref
+                return rep['mail'].strip(), rep_nom
+
+    return '', nombre_ref
 
 
 def evaluar_promocion_comercio(conn, cuit):
@@ -842,7 +896,7 @@ def api_paypal_capturar_orden():
     })
 
 
-# --- APIs de Registro / Login Rápido de Usuarios Públicos ---
+# --- APIs de Registro / Login / Recuperación Rápida de Usuarios Públicos ---
 @app.route('/api/usuarios_publicos/estado')
 def api_estado_usuario_publico():
     conn = get_db_connection()
@@ -943,6 +997,96 @@ def api_login_usuario_publico():
         conn.close()
 
     return jsonify({'ok': True, 'usuario': u})
+
+
+@app.route('/api/usuarios_publicos/recuperar/solicitar', methods=['POST'])
+def api_solicitar_recupero_publico():
+    data = request.get_json(silent=True) or {}
+    identificador = (data.get('identificador') or '').strip()
+    id_num = solo_digitos(identificador)
+
+    if not identificador:
+        return jsonify({'ok': False, 'error': 'Ingresá tu DNI o correo registrado.'}), 400
+
+    conn = get_db_connection()
+    try:
+        fila = conn.execute(
+            '''
+            SELECT id, dni, nombre, apellido, mail
+            FROM usuarios_publicos
+            WHERE COALESCE(activo, 1) = 1
+              AND (LOWER(mail) = ? OR (? != '' AND dni = ?))
+            ''',
+            (identificador.lower(), id_num, id_num)
+        ).fetchone()
+    finally:
+        conn.close()
+
+    if not fila or not (fila['mail'] or '').strip():
+        return jsonify({'ok': False, 'error': 'No se encontró una cuenta pública con correo registrado para ese dato.'}), 404
+
+    codigo = f"{random.randint(100000, 999999)}"
+    correo_destino = fila['mail'].strip()
+    nombre_completo = f"{fila['nombre']} {fila['apellido']}".strip() or correo_destino
+
+    session['recuperar_clave_publico'] = {
+        'usuario_id': fila['id'],
+        'codigo': codigo,
+        'expira_en': time.time() + EXPIRACION_RECUPERO_SEG
+    }
+
+    try:
+        _, codigo_debug = enviar_codigo_recuperacion_correo(correo_destino, nombre_completo, codigo)
+    except Exception as exc:
+        return jsonify({'ok': False, 'error': f'No se pudo enviar el correo de recuperación: {exc}'}), 500
+
+    return jsonify({
+        'ok': True,
+        'correo_mascarado': mascarar_correo(correo_destino),
+        'codigo_prueba': codigo_debug,
+        'mensaje': f"Enviamos un código de 6 dígitos a {mascarar_correo(correo_destino)}."
+    })
+
+
+@app.route('/api/usuarios_publicos/recuperar/confirmar', methods=['POST'])
+def api_confirmar_recupero_publico():
+    data = request.get_json(silent=True) or {}
+    codigo = (data.get('codigo') or '').strip()
+    nueva_clave = (data.get('nueva_clave') or '').strip()
+
+    pendiente = session.get('recuperar_clave_publico')
+    if not pendiente or time.time() > pendiente.get('expira_en', 0):
+        session.pop('recuperar_clave_publico', None)
+        return jsonify({'ok': False, 'error': 'El código venció o no fue solicitado. Pedí uno nuevo.'}), 400
+
+    if not codigo or not hmac.compare_digest(codigo, str(pendiente.get('codigo') or '')):
+        return jsonify({'ok': False, 'error': 'El código ingresado no es correcto.'}), 400
+
+    if len(nueva_clave) < 4:
+        return jsonify({'ok': False, 'error': 'La nueva contraseña debe tener al menos 4 caracteres.'}), 400
+
+    uid = pendiente.get('usuario_id')
+    conn = get_db_connection()
+    try:
+        conn.execute(
+            'UPDATE usuarios_publicos SET password_hash = ? WHERE id = ?',
+            (generate_password_hash(nueva_clave), uid)
+        )
+        conn.commit()
+        session.pop('recuperar_clave_publico', None)
+        session['usuario_publico_id'] = uid
+        u = obtener_usuario_publico_sesion(conn)
+        if u:
+            session['usuario_publico_nombre'] = u['nombre_completo']
+            session['usuario_publico_dni'] = u['dni']
+    finally:
+        conn.close()
+
+    return jsonify({
+        'ok': True,
+        'usuario': u,
+        'mensaje': 'Contraseña actualizada. Ya iniciaste sesión.'
+    })
 
 
 @app.route('/api/usuarios_publicos/logout', methods=['POST'])
@@ -1406,6 +1550,100 @@ def api_verificar_cuenta():
         'cuit': cuenta['cuit'],
         'usuario': cuenta['usuario'],
         'nombrecomercial': comercio_nombre
+    })
+
+
+@app.route('/api/recuperar_clave/solicitar', methods=['POST'])
+def api_solicitar_recupero_comercio():
+    data = request.get_json(silent=True) or {}
+    identificador = (data.get('identificador') or '').strip()
+    id_num = solo_digitos(identificador)
+
+    if not identificador:
+        return jsonify({'ok': False, 'error': 'Ingresá tu CUIT o usuario registrado.'}), 400
+
+    conn = get_db_connection()
+    try:
+        cuenta = None
+        for row in conn.execute('SELECT * FROM usuarios_comercio').fetchall():
+            if row['usuario'].lower() == identificador.lower() or (id_num and solo_digitos(row['cuit']) == id_num):
+                cuenta = row
+                break
+
+        if not cuenta:
+            return jsonify({'ok': False, 'error': 'No se encontró una cuenta de comercio con ese CUIT o usuario.'}), 404
+
+        cuit_num = solo_digitos(cuenta['cuit'])
+        correo_destino, etiqueta = buscar_correo_comercio(conn, cuit_num, cuenta)
+    finally:
+        conn.close()
+
+    if not correo_destino:
+        return jsonify({
+            'ok': False,
+            'error': 'Esta cuenta no tiene un correo cargado en el comercio ni en el representante. Contactá al administrador.'
+        }), 400
+
+    codigo = f"{random.randint(100000, 999999)}"
+    session['recuperar_clave_comercio'] = {
+        'cuenta_id': cuenta['id'],
+        'cuit': cuenta['cuit'],
+        'usuario': cuenta['usuario'],
+        'codigo': codigo,
+        'expira_en': time.time() + EXPIRACION_RECUPERO_SEG
+    }
+
+    try:
+        _, codigo_debug = enviar_codigo_recuperacion_correo(correo_destino, etiqueta, codigo)
+    except Exception as exc:
+        return jsonify({'ok': False, 'error': f'No se pudo enviar el correo de recuperación: {exc}'}), 500
+
+    return jsonify({
+        'ok': True,
+        'correo_mascarado': mascarar_correo(correo_destino),
+        'codigo_prueba': codigo_debug,
+        'mensaje': f"Enviamos un código de 6 dígitos a {mascarar_correo(correo_destino)}."
+    })
+
+
+@app.route('/api/recuperar_clave/confirmar', methods=['POST'])
+def api_confirmar_recupero_comercio():
+    data = request.get_json(silent=True) or {}
+    codigo = (data.get('codigo') or '').strip()
+    nueva_clave = (data.get('nueva_clave') or '').strip()
+
+    pendiente = session.get('recuperar_clave_comercio')
+    if not pendiente or time.time() > pendiente.get('expira_en', 0):
+        session.pop('recuperar_clave_comercio', None)
+        return jsonify({'ok': False, 'error': 'El código venció o no fue solicitado. Pedí uno nuevo.'}), 400
+
+    if not codigo or not hmac.compare_digest(codigo, str(pendiente.get('codigo') or '')):
+        return jsonify({'ok': False, 'error': 'El código ingresado no es correcto.'}), 400
+
+    if len(nueva_clave) < 4:
+        return jsonify({'ok': False, 'error': 'La nueva contraseña debe tener al menos 4 caracteres.'}), 400
+
+    cuenta_id = pendiente.get('cuenta_id')
+    conn = get_db_connection()
+    try:
+        conn.execute(
+            'UPDATE usuarios_comercio SET password_hash = ? WHERE id = ?',
+            (generate_password_hash(nueva_clave), cuenta_id)
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    session.pop('recuperar_clave_comercio', None)
+    session['usuario_comercio_id'] = cuenta_id
+    session['usuario_cuit'] = pendiente.get('cuit', '')
+    session['usuario_nombre'] = pendiente.get('usuario', '')
+    session['es_admin'] = False
+
+    return jsonify({
+        'ok': True,
+        'redirect_url': url_for('registrar'),
+        'mensaje': 'Contraseña actualizada correctamente.'
     })
 
 
@@ -2354,7 +2592,7 @@ def registrar():
                                 conservar_existentes=True
                             )
                             video_url = unir_listas_multimedia(
-                                existe['video_url'] or '', video_manual, videos_subidos,
+                                existe['video_url'] or '', video_manual, videos_subidas,
                                 conservar_existentes=True
                             )
 
@@ -2471,7 +2709,7 @@ def registrar():
                                 error = err_cli
                             else:
                                 foto_url = unir_listas_multimedia('', foto_manual, fotos_subidas, conservar_existentes=False)
-                                video_url = unir_listas_multimedia('', video_manual, videos_subidos, conservar_existentes=False)
+                                video_url = unir_listas_multimedia('', video_manual, videos_subidas, conservar_existentes=False)
 
                                 conn.execute('''
                                     INSERT INTO comercios (
